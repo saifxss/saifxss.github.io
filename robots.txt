@@ -15,3 +15,6 @@ Sitemap: https://saifxss.github.io/sitemap.xml
 # Preview and classic are compatibility copies with canonical production URLs.
 Disallow: /preview.html
 Disallow: /classic.html
+
+# v2/ is a design preview, not the live homepage.
+Disallow: /v2/

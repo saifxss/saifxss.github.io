@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { renderClassic, hash, safeJSON } from './render-portfolio.mjs';
+import { renderV2 } from './render-v2.mjs';
 const data = JSON.parse(readFileSync('data/portfolio.json', 'utf8'));
 const slugs = new Set();
 for (const project of data.projects) {
@@ -16,6 +17,8 @@ for (const [index, project] of data.projects.entries()) {
   const directory = `projects/${project.slug}`; mkdirSync(directory, { recursive: true });
   writeFileSync(`${directory}/index.html`, renderClassic(data, index, true));
 }
+// Preview of the redesign. Not linked from the homepage and not indexed.
+mkdirSync('v2', { recursive: true }); writeFileSync('v2/index.html', renderV2(data));
 const arcade = readFileSync('templates/arcade.html', 'utf8')
   .replace('%%CSS%%', hash('css/machine.css')).replace('%%UI%%', hash('js/machine-ui.js'))
   .replace('%%SCENE%%', hash('js/machine-scene.js')).replace('%%DATA%%', safeJSON(data));
