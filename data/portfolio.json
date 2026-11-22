@@ -5,12 +5,12 @@
     "email": "chamakhiseif@gmail.com",
     "phone": "+216 52 099 160",
     "location": "Tunis, Tunisia",
-    "availability": "Full-time or contract · Remote on EU/GMT hours",
-    "intro": "I build mobile hypercasual gameplay, reusable UI systems, and multiplayer features for Android, WebGL, and PC. Professional studio experience since 2023.",
+    "availability": "Full-time or contract · Remote (EU/GMT) or relocation (Gulf, Europe)",
+    "intro": "I build mobile hypercasual gameplay, reusable UI systems, multiplayer features, and SDK integrations for Android, WebGL, and PC. Professional studio experience since 2023.",
     "specialty": "Gameplay systems · UI architecture · Multiplayer",
     "github": "https://github.com/saifxss",
     "linkedin": "https://www.linkedin.com/in/seif-chamakhi/",
-    "resume": "https://drive.google.com/file/d/18RgUWAaUabxcabjLMv4DzMsVOc3KPPCL/view?usp=sharing",
+    "resume": "https://saifxss.github.io/assets/Saif_Chamakhi_Resume.pdf",
     "buildingSince": 2019,
     "professionalSince": 2023,
     "shippedTitles": 9,
@@ -306,7 +306,7 @@
       "dates": "Feb 2026 – Present",
       "bullets": [
         "Built 5+ mobile hypercasual prototypes, owning gameplay systems, UI, and release readiness solo on most builds. Several are being pitched to publishers.",
-        "Upgraded and republished 20+ legacy titles to Unity 6, resolving compatibility issues and Google Play requirements including 16 KB page-size support.",
+        "Upgraded and republished 20+ legacy titles to Unity 6, resolving compatibility issues and Google Play requirements including 16 KB page-size support and updated third-party SDKs.",
         "Reduced web and mobile build sizes using texture and mesh compression, profiling-led optimisation, and Addressables."
       ],
       "highlight": "Built 5+ mobile hypercasual prototypes and upgraded 20+ legacy titles to Unity 6."
@@ -316,8 +316,8 @@
       "role": "Unity Developer",
       "dates": "Feb 2025 – Feb 2026",
       "bullets": [
-        "Authored the studio's shared audio, announcement, event, and UI-transition framework; distributed it through Git submodules across games and client projects.",
-        "Built Maleficus gameplay/UI architecture and state-driven onboarding; implemented Minimax/Alpha-Beta AI and shared board/turn systems for Tikto King.",
+        "Authored and documented the studio's shared audio, announcement, event, and UI-transition framework; distributed it through Git submodules across games and client projects.",
+        "Built Maleficus gameplay/UI architecture, state-driven onboarding, and Photon SDK integration; implemented Minimax/Alpha-Beta AI and shared board/turn systems for Tikto King.",
         "Built ScriptableObject-driven shop, profile, quest, and settings interfaces for Super One, with modular components for adding content."
       ],
       "highlight": "Built shared studio frameworks, gameplay architecture, and reusable UI."
@@ -382,6 +382,7 @@
         "Minimax / Alpha-Beta",
         "Animator",
         "VFX / SFX",
+        "Shaders",
         "Physics"
       ]
     },
@@ -391,7 +392,8 @@
         "Unity UI / Canvas",
         "Responsive layouts",
         "Reusable components",
-        "UI/gameplay separation"
+        "UI/gameplay separation",
+        "Figma to Unity UI"
       ]
     },
     {
@@ -416,8 +418,9 @@
       ]
     },
     {
-      "title": "Platforms & Integration",
+      "title": "Platforms & SDKs",
       "items": [
+        "SDK integration (Google Play services, ad networks, Photon)",
         "Android",
         "Google Play",
         "Steam",
@@ -432,9 +435,20 @@
       "title": "Workflow",
       "items": [
         "Git / GitHub / GitLab",
+        "Technical documentation",
+        "Figma",
         "Agile (Scrum / Kanban)",
         "Jira",
         "Notion"
+      ]
+    },
+    {
+      "title": "AI-Assisted Development",
+      "items": [
+        "Claude Code",
+        "Codex",
+        "AI-assisted debugging",
+        "Refactoring & test scripts"
       ]
     }
   ],
@@ -466,19 +480,23 @@
   ],
   "earlierWork": "Earlier titles include Slash And Dash (BPM-driven obstacle generation and background VFX) and DaQueen (ragdoll controller and Photon multiplayer), alongside a back catalogue of 20+ legacy titles restored and republished to current store requirements.",
   "resume": {
-    "summary": "Unity developer with 9 shipped titles, building games since 2019 and working in professional studios since 2023. Specialises in mobile hypercasual gameplay, reusable UI architecture, and multiplayer features for Android, WebGL, and PC.",
+    "summary": "Unity developer with 9 shipped titles, building games since 2019 and working in professional studios since 2023. Specialises in mobile hypercasual gameplay, reusable UI architecture, multiplayer features, and third-party SDK integration for Android, WebGL, and PC, with documented systems and an AI-assisted workflow.",
     "skills": [
       {
         "label": "Gameplay & architecture",
-        "text": "Unity, C#, .NET, event-driven systems, ScriptableObjects, state machines, Minimax / Alpha-Beta"
+        "text": "Unity, C#, .NET, event-driven systems, ScriptableObjects, state machines, Minimax / Alpha-Beta, shaders"
       },
       {
         "label": "UI & multiplayer",
-        "text": "Unity UI / Canvas, reusable interfaces, Photon Fusion, Photon Quantum, client/server sync"
+        "text": "Unity UI / Canvas, reusable interfaces, Figma to Unity UI, Photon Fusion, Photon Quantum, client/server sync"
       },
       {
         "label": "Performance & delivery",
-        "text": "Unity Profiler, Addressables, texture/mesh compression, Android, Steam, WebGL, Git, REST APIs"
+        "text": "Unity Profiler, Addressables, texture/mesh compression, SDK integration (Google Play services, ad networks, Photon), Android, Steam, WebGL, Git, REST APIs"
+      },
+      {
+        "label": "Workflow & AI",
+        "text": "Technical documentation, Figma, Claude Code, Codex, AI-assisted debugging, refactoring and test scripts"
       }
     ],
     "experience": [
@@ -488,7 +506,7 @@
         "dates": "Feb 2026 – Present",
         "bullets": [
           "Built 5+ mobile hypercasual prototypes, owning gameplay systems, UI, and release readiness solo on most builds. Several are being pitched to publishers.",
-          "Upgraded and republished 20+ legacy titles to Unity 6, resolving compatibility issues and Google Play requirements including 16 KB page-size support.",
+          "Upgraded and republished 20+ legacy titles to Unity 6, resolving compatibility issues and Google Play requirements including 16 KB page-size support and updated third-party SDKs.",
           "Reduced web and mobile build sizes using texture and mesh compression, profiling-led optimisation, and Addressables."
         ]
       },
@@ -497,8 +515,8 @@
         "role": "Unity Developer",
         "dates": "Feb 2025 – Feb 2026",
         "bullets": [
-          "Authored the studio's shared audio, announcement, event, and UI-transition framework; distributed it through Git submodules across games and client projects.",
-          "Refactored Maleficus gameplay/UI boundaries and built state-driven onboarding and spell selection. Project complete, awaiting publisher release.",
+          "Authored and documented the studio's shared audio, announcement, event, and UI-transition framework; distributed it through Git submodules across games and client projects.",
+          "Refactored Maleficus gameplay/UI boundaries, built state-driven onboarding and spell selection, and integrated the Photon SDK. Project complete, awaiting publisher release.",
           "Built Tikto King Minimax/Alpha-Beta AI and shared board/turn systems; delivered ScriptableObject-driven shop, profile, quest, and settings UI for Super One."
         ]
       },
