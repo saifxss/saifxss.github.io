@@ -20,7 +20,7 @@ Set `PORT` to use another local port. GitHub Pages publishes the committed stati
 - `data/portfolio.json` is the single source of truth for profile details, projects, release status, experience, tools, skills, education, languages, and the curated one-page résumé (`resume`).
 - `render-portfolio.mjs` renders the semantic normal portfolio and project case studies.
 - `build.mjs` validates content and local media, generates both presentations, seven project URLs, and the sitemap.
-- `css/classic.css` and `js/experience.js` provide the normal presentation, mobile menu, media controls, project history, and copy links.
+- `render-home.mjs`, `css/home.css` and `js/home.js` produce the homepage. `render-portfolio.mjs`, `css/classic.css` and `js/experience.js` produce the seven project pages (and the `classic.html` compatibility copy): media controls, project history, and copy links.
 - `templates/arcade.html`, `css/machine.css`, and `js/machine-ui.js` build the accessible HTML screen and physical control board.
 - `js/machine-scene.js` provides the procedural Three.js cabinet, room, rotation, projection, and rendering lifecycle. Vendor modules are pinned to r185.
 - `profile.resume` in `data/portfolio.json` is the Google Drive résumé URL used by every résumé button.
@@ -35,11 +35,11 @@ To change the résumé destination, update `profile.resume` and run `npm run bui
 
 ## Design direction
 
-The normal presentation uses graphite (`#0d1117`), slate surfaces (`#141a23` / `#1b2430`), warm ivory text (`#f2f0e9`), and amber actions (`#edbd72`). Ice blue (`#9fc4da`) supports technical labels; green (`#a4c9aa`) accompanies written release status. Information is never communicated by color alone.
+Every page shares one palette: pure black (`#000000`), white text and primary actions, grey secondary text (`#b4bac4`), hairlines (`#24262b`), and the Figtree typeface. Game footage supplies the colour; on the homepage each game card carries a soft blurred wash of its own art. Green (`#12b76a` / `#5bd69a`) accompanies written release status. The 3D arcade uses the same black-and-white palette. Information is never communicated by colour alone.
 
 Project footage supplies the rich color. Typography, fine borders, deliberate spacing, and readable 16px case-study copy establish the visual hierarchy. Mobile uses a visible native project selector and large primary actions. All seven cases have shareable static URLs, such as `/projects/the-amazing-saniboy/#work`. Reload, back/forward, keyboard selection, and copy links preserve the chosen project. Case content is rendered before JavaScript, and the no-script view exposes the remaining projects.
 
-Project order in `data/portfolio.json` sets the lead project everywhere: Maleficus is first in the homepage feature, normal project browser, and arcade. The homepage exposes contribution highlights alongside footage, with role details and the full skills list behind native disclosure controls. Overview selection uses `/?project=project-slug#work`.
+The homepage lists the games in the order set in `render-home.mjs` (released work first): each game is a native `<details>` card with a white outline that expands to footage, contribution and links. The Amazing SaniBoy opens by default; `Expand all` opens the rest. `/#project-slug` and `/?project=project-slug#work` open that game's card. Project order in `data/portfolio.json` still sets the order on project pages and in the arcade, where Maleficus leads.
 
 The opening copy states the Unity role and nine shipped titles plainly. A separate SaniBoy release highlight surfaces its download/rating milestones beside Maleficus, and opens that case study. Mobile hypercasual work is explicit in StolenPad's experience; puzzle games are identified as a hiring interest rather than an unsupported project credit.
 
