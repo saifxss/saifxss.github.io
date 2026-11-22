@@ -71,7 +71,7 @@ function page({ p, title, description, canonical, image, imageAlt, home, skip, b
 
 function card(g, i) {
   return `
-        <details class="game${i % 2 ? ' flip' : ''}" id="${g.slug}" data-game style="--amb:url('${still(g)}')"${i === 0 ? ' open' : ''}>
+        <details class="game${i % 2 ? ' flip' : ''}" id="${g.slug}" data-game style="--amb:url('${still(g)}')"${i < 3 ? ' open' : ''}>
           <summary>
             <img class="thumb" src="${still(g)}" alt="" width="84" height="63" loading="lazy" decoding="async">
             <h3>${esc(g.title)}</h3>

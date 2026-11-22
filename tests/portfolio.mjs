@@ -30,10 +30,10 @@ try {
  for(const link of await cvLinks.all()){assert.equal((await link.textContent()).trim(),'Download CV');assert.equal(await link.getAttribute('href'),data.profile.resume);assert.equal(await link.getAttribute('target'),'_blank');assert((await link.getAttribute('rel')).includes('noopener'));}
  assert(data.profile.resume.endsWith('/assets/Saif_Chamakhi_Resume.pdf'));assert.equal((await page.request.get(base+'/assets/Saif_Chamakhi_Resume.pdf')).status(),200);
 
- // Game cards: all seven, SaniBoy first and open, the rest collapsed.
+ // Game cards: all seven, SaniBoy first; the first three start open, the rest collapsed.
  assert.equal(await page.locator('details[data-game]').count(),data.projects.length);
  assert.equal(await page.locator('details[data-game]').first().getAttribute('id'),'the-amazing-saniboy');
- assert.deepEqual(await openStates(page),[true,false,false,false,false,false,false]);
+ assert.deepEqual(await openStates(page),[true,true,true,false,false,false,false]);
  assert((await page.locator('#the-amazing-saniboy').innerText()).includes('100k+'));
  for(const p of data.projects){
   const card=page.locator('#'+p.slug);if(!await isOpen(page,p.slug))await card.locator('summary').click();assert(await isOpen(page,p.slug),p.slug+': opens');
@@ -67,7 +67,7 @@ try {
   assert(await page.locator('.top a[data-cv]').isVisible(),width+': header CV');
   if(width<=900){assert(await page.locator('.bar a[data-cv]').isVisible(),width+': bottom bar CV');assert(await page.locator('.bar a[href^="mailto:"]').isVisible(),width+': bottom bar email');const cv=await page.locator('.bar a[data-cv]').boundingBox();assert(cv.height>=44&&cv.y+cv.height<=height+1,width+': bar inside viewport');}
   else assert(await page.locator('.section-links a[href="#work"]').isVisible(),width+': section links');
-  await page.locator('#maleficus summary').click();assert(await isOpen(page,'maleficus'));await page.locator('#toggle-all').click();assert.deepEqual(await openStates(page),Array(7).fill(true));await fit(page,width+' all cards open');
+  await page.locator('#draft-fever-bowl summary').click();assert(await isOpen(page,'draft-fever-bowl'));await page.locator('#toggle-all').click();assert.deepEqual(await openStates(page),Array(7).fill(true));await fit(page,width+' all cards open');
   for(const summary of await page.locator('details[data-game] summary').all()){const box=await summary.boundingBox();assert(box.height>=44,width+': card header is a comfortable tap target');}
   await page.goto(base+'/projects/the-amazing-saniboy/');await fit(page,width+' project page');assert(await page.locator('.top a[data-cv]').isVisible(),width+': project page CV');if(width===390)await page.screenshot({path:'test-results/final-project-mobile.png'});
   if(width===390){await page.goto(base);await page.screenshot({path:'test-results/final-normal-mobile.png'});await page.locator('#contact').scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/final-contact-mobile.png'});}
@@ -78,7 +78,7 @@ try {
   await context.close();console.log('PASS '+width+'x'+height+': normal, CV reach, game cards, arcade sections/board');
  }
  const noJS=await setup({javaScriptEnabled:false,viewport:{width:390,height:844}});
- await noJS.page.goto(base);assert.equal(await noJS.page.locator('details[data-game]').count(),7);assert(await noJS.page.locator('#the-amazing-saniboy').evaluate(d=>d.open));assert(await noJS.page.locator('.bar a[data-cv]').isVisible());assert(await noJS.page.locator('#toggle-all').isHidden());await noJS.page.locator('#maleficus summary').click();assert(await noJS.page.locator('#maleficus').evaluate(d=>d.open));await fit(noJS.page,'noJS home');
+ await noJS.page.goto(base);assert.equal(await noJS.page.locator('details[data-game]').count(),7);assert(await noJS.page.locator('#the-amazing-saniboy').evaluate(d=>d.open));assert(await noJS.page.locator('.bar a[data-cv]').isVisible());assert(await noJS.page.locator('#toggle-all').isHidden());await noJS.page.locator('#draft-fever-bowl summary').click();assert(await noJS.page.locator('#draft-fever-bowl').evaluate(d=>d.open));await fit(noJS.page,'noJS home');
  await noJS.page.goto(base+'/projects/maleficus/');assert.equal(await noJS.page.locator('#project-screen .case-title').textContent(),'Maleficus');assert.equal(await noJS.page.locator('.case-project-navigation a[data-project]').count(),7);assert(await noJS.page.locator('[data-share]').isHidden());assert(await noJS.page.locator('.bar a[data-cv]').isVisible());assert.equal(await noJS.page.locator('.hero,#experience,#stack').count(),0);await fit(noJS.page,'noJS');await noJS.context.close();
  for(const mode of ['no-webgl','save-data','module-failure']){
   const {context,page}=await setup({viewport:{width:390,height:844}});

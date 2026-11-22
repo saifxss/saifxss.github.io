@@ -483,19 +483,19 @@
     "skills": [
       {
         "label": "Gameplay & architecture",
-        "text": "Unity, C#, .NET, event-driven systems, ScriptableObjects, state machines, Minimax / Alpha-Beta"
+        "text": "Unity 6, C#, .NET, OOP and SOLID, event-driven systems, ScriptableObjects, state machines, modular frameworks, Minimax / Alpha-Beta game AI, Animator, VFX/SFX, physics"
       },
       {
         "label": "UI & multiplayer",
-        "text": "Unity UI / Canvas, reusable interfaces, Figma to Unity UI, Photon Fusion, Photon Quantum, client/server sync"
+        "text": "Unity UI / Canvas, responsive layouts, reusable components, UI transitions and animation, UI/gameplay separation, Figma to Unity UI, Photon Fusion, Photon Quantum, client/server sync"
       },
       {
         "label": "Performance & delivery",
-        "text": "Unity Profiler, Addressables, texture/mesh compression, SDK integration (Google Play services, ad networks, Photon), Android, Steam, WebGL, Git, REST APIs"
+        "text": "Unity Profiler, Addressables, texture/mesh compression, build size and memory, editor tooling, SDK integration (Google Play services, ad networks, Photon), Android, Google Play, Steam, WebGL, REST APIs"
       },
       {
         "label": "Workflow & AI",
-        "text": "Technical documentation, Figma, Claude Code, Codex, AI-assisted debugging, refactoring and test scripts"
+        "text": "Git / GitHub, technical documentation, Figma, Agile (Scrum / Kanban), Jira, Claude Code, Codex, AI-assisted debugging, refactoring and test scripts"
       }
     ],
     "experience": [
