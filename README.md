@@ -18,9 +18,9 @@ Set `PORT` to use another local port. GitHub Pages publishes the committed stati
 ## Content and source
 
 - `data/portfolio.json` is the single source of truth for profile details, projects, release status, experience, tools, skills, education, languages, and the curated one-page résumé (`resume`).
-- `render-portfolio.mjs` renders the semantic normal portfolio and project case studies.
+- `render-home.mjs` renders the homepage and the seven project case studies; `render-portfolio.mjs` holds shared helpers and the older layout kept as `classic.html`.
 - `build.mjs` validates content and local media, generates both presentations, seven project URLs, and the sitemap.
-- `render-home.mjs`, `css/home.css` and `js/home.js` produce the homepage. `render-portfolio.mjs`, `css/classic.css` and `js/experience.js` produce the seven project pages (and the `classic.html` compatibility copy): media controls, project history, and copy links.
+- `css/home.css` and `js/home.js` style and drive the homepage and project pages. `css/classic.css` and `js/experience.js` serve only the `classic.html` compatibility copy.
 - `templates/arcade.html`, `css/machine.css`, and `js/machine-ui.js` build the accessible HTML screen and physical control board.
 - `js/machine-scene.js` provides the procedural Three.js cabinet, room, rotation, projection, and rendering lifecycle. Vendor modules are pinned to r185.
 - `profile.resume` in `data/portfolio.json` is the Google Drive résumé URL used by every résumé button.

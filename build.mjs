@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { renderClassic, hash, safeJSON } from './render-portfolio.mjs';
-import { renderHome } from './render-home.mjs';
+import { renderHome, renderProject } from './render-home.mjs';
 const data = JSON.parse(readFileSync('data/portfolio.json', 'utf8'));
 const slugs = new Set();
 for (const project of data.projects) {
@@ -16,9 +16,9 @@ const selected = 0;
 const home = renderHome(data);
 const classic = renderClassic(data, selected);
 writeFileSync('index.html', home); writeFileSync('classic.html', classic);
-for (const [index, project] of data.projects.entries()) {
+for (const project of data.projects) {
   const directory = `projects/${project.slug}`; mkdirSync(directory, { recursive: true });
-  writeFileSync(`${directory}/index.html`, renderClassic(data, index, true));
+  writeFileSync(`${directory}/index.html`, renderProject(data, project.slug));
 }
 const arcade = readFileSync('templates/arcade.html', 'utf8')
   .replace('%%CSS%%', hash('css/machine.css')).replace('%%UI%%', hash('js/machine-ui.js'))
