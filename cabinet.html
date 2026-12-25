@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Saif Chamakhi, playable portfolio</title>
-  <meta name="claude:search" content="A playable game developer portfolio: a retro 3D arcade hall with eight machines side by side, one for each game Saif Chamakhi worked on and one for the career. Go left or right to walk to the next machine and press Play for a small game on its screen. Also called arcade portfolio, 3D CV or interactive resume.">
+  <title>Saif Chamakhi, arcade portfolio</title>
+  <meta name="claude:search" content="A game developer portfolio you can walk through: a retro 3D arcade hall with eight machines side by side, one for each game Saif Chamakhi worked on and one for the career. Go left or right to walk to the next machine and click it to watch the gameplay footage and read what Saif did. Also called arcade portfolio, 3D CV or interactive resume.">
   <meta name="description" content="Saif Chamakhi, Unity developer. A retro arcade where every machine is a game from the portfolio.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="favicon.ico">
@@ -16,23 +16,22 @@
   <p id="wait">Switching the machines on</p>
   <header>
     <div class="who"><h1>Saif Chamakhi</h1><p>Unity developer</p></div>
-    <p id="hint">Every machine is a game I worked on. Pick one and play.</p>
+    <p id="hint">Every machine is a game I worked on. Click one to see it.</p>
     <nav aria-label="Contact"><a id="cv" href="#" target="_blank" rel="noopener">CV</a><a id="mail" href="#">Email</a><a href="https://saifxss.github.io/" class="plain">Plain version</a><button type="button" id="sound">Sound on</button></nav>
   </header>
   <button type="button" id="prev" class="side" aria-label="Machine to the left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 6 12l10 9z"/></svg></button>
   <button type="button" id="next" class="side" aria-label="Machine to the right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 10 9-10 9z"/></svg></button>
   <section id="panel" aria-label="This machine">
     <div class="about"><h2 id="title" aria-live="polite"></h2><p id="line"></p></div>
-    <div class="do"><button type="button" id="play"><strong>Play</strong><span id="play-verb"></span></button><button type="button" id="more" aria-expanded="false" aria-controls="card">What I did</button></div>
+    <div class="do"><button type="button" id="play"></button><a id="link" target="_blank" rel="noopener" hidden></a></div>
     <ul id="dots" aria-label="All machines"></ul>
   </section>
   <article id="card" aria-labelledby="card-title">
-    <div class="head"><h2 id="card-title"></h2><button type="button" id="close">Close</button></div>
-    <div id="card-body" tabindex="0" role="region" aria-label="What I did"></div>
+    <h2 id="card-title"></h2>
+    <div id="card-body" tabindex="0" role="region" aria-label="About this game"></div>
   </article>
   <button type="button" id="leave">Back to the arcade</button>
-  <p id="keys">Arrows are the stick. Space is A. Esc goes back.</p>
-  <div id="thumbs" aria-hidden="true"><div id="pad"><i id="knob"></i></div><div id="thumb-a">A</div></div>
+  <p id="keys">Left and right change the game. Space pauses. Esc goes back.</p>
   <noscript><p class="nojs">This version needs JavaScript. <a href="https://saifxss.github.io/">Open the plain portfolio</a></p></noscript>
   <script type="module" src="cabinet/js/main.js"></script>
 </body>

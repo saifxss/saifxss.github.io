@@ -9,10 +9,6 @@ export function wrap(g, str, size, width) {
   for (const word of str.split(' ')) { const next = line ? line + ' ' + word : word; if (g.measureText(next).width > width && line) { lines.push(line); line = word; } else line = next; }
   if (line) lines.push(line); return lines;
 }
-export function button(g, x, y, letter, label, fill, ink) {
-  g.fillStyle = fill; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); text(g, letter, x, y + 9, 30, ink, 'center'); text(g, label, x + 27, y + 10, 32, '#ffffff');
-}
-
 const clips = new Map();
 export function clip(src) {
   if (!clips.has(src)) { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = src; clips.set(src, v); }
@@ -28,16 +24,33 @@ function footage(g, p, still, t) {
   const image = stills[p.slug]; if (!image) return;
   const z = 1.04 + .04 * Math.sin(t * .35); g.save(); g.translate(SW / 2, SH / 2); g.scale(z, z); cover(g, image, -SW / 2, -SH / 2, SW, SH); g.restore();
 }
-// What a machine shows while nobody plays it: his real footage, the title and a blinking prompt.
-export function poster(g, t, item, live) {
+// What a machine shows from a distance: its real footage and its title.
+export function poster(g, t, item, live, all) {
   const s = SKINS[item.slug];
-  if (item.slug === HOME) {
-    g.fillStyle = '#16244a'; g.fillRect(0, 0, SW, SH); const rows = ['#ee4b2b', '#ffc83d', '#2fb59f', '#4aa3e8'], x = 320 + Math.sin(t * 1.7) * 210;
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) if ((r * 7 + c * 3) % 5) { g.fillStyle = rows[r]; g.fillRect(26 + c * 99, 34 + r * 42, 92, 34); }
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(x, 282 - Math.abs(Math.sin(t * 3)) * 62, 11, 0, 7); g.fill(); g.fillRect(x - 60, 296, 120, 14);
-  } else footage(g, item, !live, t);
-  g.fillStyle = s.dark; g.fillRect(0, 340, SW, 140); g.fillStyle = s.trim; g.fillRect(0, 333, SW, 9);
-  lettering(g, item.title, 30, 384, 54, '#ffffff', '#12060f', 580, 'left'); text(g, item.verb, 32, 450, 38, s.ink);
-  if (t % 1 < .68) { g.fillStyle = s.pop; g.beginPath(); g.roundRect(482, 416, 128, 48, 8); g.fill(); text(g, 'PLAY', 546, 454, 46, s.dark, 'center'); }
+  if (item.slug === HOME) return home(g, t, all);
+  footage(g, item, !live, t); g.fillStyle = s.dark; g.fillRect(0, 384, SW, 96); g.fillStyle = s.trim; g.fillRect(0, 377, SW, 9);
+  lettering(g, item.title, 30, 432, 56, '#ffffff', '#12060f', 580, 'left');
 }
+function home(g, t, all) {
+  const i = Math.floor(t / 2.2) % all.length; footage(g, all[i], true, t); g.fillStyle = '#ee4b2b'; g.fillRect(0, 262, SW, 218); g.fillStyle = '#ffc83d'; g.fillRect(0, 254, SW, 10);
+  lettering(g, 'Saif', 34, 318, 74, '#fffaf0', '#5a0f14', 300, 'left'); lettering(g, 'Chamakhi', 34, 388, 74, '#fffaf0', '#5a0f14', 420, 'left'); text(g, 'Unity developer', 36, 454, 40, '#ffe3a1');
+}
+// Up close: the whole picture, never cropped. Video where there is one, otherwise the real screenshots.
+export function view(g, t, item, jobs) {
+  if (item.slug === HOME) {
+    g.fillStyle = '#16244a'; g.fillRect(0, 0, SW, SH); const c = ['#ff7a5c', '#ffc83d', '#4fd0ba', '#74bdf5']; text(g, 'My career', 34, 62, 60, '#ffffff');
+    jobs.forEach((e, i) => { const y = 92 + i * 92; g.fillStyle = 'rgba(255,255,255,.09)'; g.fillRect(24, y, 592, 80); g.fillStyle = c[i % 4]; g.fillRect(24, y, 10, 80); text(g, e.studio, 52, y + 35, 40, c[i % 4]); text(g, `${e.role}, ${e.dates.replace(' – ', ' to ').replace('Present', 'now')}`, 52, y + 66, 28, '#ffffff'); }); return;
+  }
+  g.fillStyle = '#050308'; g.fillRect(0, 0, SW, SH);
+  const fit = (image, w, h, a = 1) => { const k = Math.min(SW / w, SH / h); g.globalAlpha = a; g.drawImage(image, (SW - w * k) / 2, (SH - h * k) / 2, w * k, h * k); g.globalAlpha = 1; };
+  if (item.vid) {
+    const v = clip(item.media); if (v.readyState >= 2) fit(v, v.videoWidth, v.videoHeight); else if (stills[item.slug]) fit(stills[item.slug], SW, SH);
+    if (v.duration) { g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(24, 456, 592, 6); g.fillStyle = '#ffffff'; g.fillRect(24, 456, 592 * v.currentTime / v.duration, 6); }
+    if (v.paused && v.readyState >= 2) { g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(320, 240, 52, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(304, 212); g.lineTo(304, 268); g.lineTo(350, 240); g.fill(); }
+    return;
+  }
+  const list = views[item.slug] || [], n = list.length; if (!n) return; const k = t / 4.5, i = Math.floor(k) % n, image = list[i], f = k % 1; if (image) fit(image, image.width, image.height); const next = list[(i + 1) % n]; if (n > 1 && next && f > .92) { g.fillStyle = `rgba(5,3,8,${(f - .92) / .08})`; g.fillRect(0, 0, SW, SH); }
+}
+const views = {};
+export async function loadView(item) { if (item.shots && !views[item.slug]) views[item.slug] = await Promise.all(item.shots.map(n => loadImage(`cabinet/art/${item.slug}-view${n}.webp`))); }
 export function noise(g, k) { g.save(); g.globalAlpha = k; for (let i = 0; i < 40; i++) { const v = 90 + Math.random() * 165; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, Math.random() * SH, SW, 3 + Math.random() * 16); } g.restore(); }

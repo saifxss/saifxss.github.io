@@ -13,4 +13,4 @@ export const SKINS = {
 };
 // The row loops. His own machine stands in the middle of the first view, released work to its right.
 export const ORDER = [HOME, 'the-amazing-saniboy', 'maleficus', 'tikto-king', 'alberts-ark-idle', 'draft-fever-bowl', 'the-plooshies', 'shells-and-tails'];
-export const LETTERED = { maleficus: 'Maleficus', 'tikto-king': 'Tikto King', 'shells-and-tails': 'Shells And Tails' };
+export const LETTERED = { 'tikto-king': 'Tikto King', 'shells-and-tails': 'Shells And Tails' };

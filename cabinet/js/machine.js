@@ -69,17 +69,17 @@ function buildTemplate() {
   tube.computeVertexNormals();
   add(new THREE.PlaneGeometry(.6, .435), new THREE.MeshBasicMaterial({ color: '#030304' }), glass, 0, 0, -.012).castShadow = false;
   const crt = new THREE.ShaderMaterial({
-    uniforms: { map: { value: null }, power: { value: 1 }, roll: { value: 0 } },
+    uniforms: { map: { value: null }, power: { value: 1 }, roll: { value: 0 }, near: { value: 0 } },
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `uniform sampler2D map;uniform float power,roll;varying vec2 u;
+    fragmentShader: `uniform sampler2D map;uniform float power,roll,near;varying vec2 u;
       void main(){
         vec2 c=u-.5; float px=max(fwidth(u.y)*240.,.0001);
-        vec3 col=vec3(texture2D(map,u+c*.0035).r,texture2D(map,u).g,texture2D(map,u-c*.0035).b);
+        vec3 col=vec3(texture2D(map,u+c*.0035*(1.-near)).r,texture2D(map,u).g,texture2D(map,u-c*.0035*(1.-near)).b);
         vec3 halo=(texture2D(map,u+vec2(.007,.004)).rgb+texture2D(map,u-vec2(.007,-.005)).rgb+texture2D(map,u+vec2(0.,-.008)).rgb)/3.;
         col=col*.97+halo*halo*.2*(1.-col);
         float line=.5+.5*cos(u.y*240.*6.28318);                      // 240 scan lines
-        col*=1.-.30*line*(1.-smoothstep(.25,.6,px));                // fade out before they shimmer
-        col*=1.-smoothstep(.42,.86,length(c*vec2(1.08,1.12)))*.55;
+        col*=1.-(.30-near*.2)*line*(1.-smoothstep(.25,.6,px));                // fade out before they shimmer
+        col*=1.-smoothstep(.42,.86,length(c*vec2(1.08,1.12)))*(.55-near*.33);
         col+=.035*smoothstep(.02,.0,abs(u.y-roll));
         float sheen=smoothstep(.62,1.,u.y+u.x*.25-.12)*.05;
         gl_FragColor=vec4(col*power+vec3(.012,.013,.02)+sheen,1.);
