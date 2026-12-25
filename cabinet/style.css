@@ -48,6 +48,7 @@ header nav > :hover { background: #f5dfb4; }
 #dots button::before { content: ''; display: block; width: 24px; height: 12px; border-radius: 6px; background: var(--c); border: 2px solid rgba(255,255,255,.65); transition: width .15s; }
 #dots [aria-current]::before { width: 48px; border-color: #fff; background: #fff; }
 
+#tape { position: fixed; border: 0; border-radius: 14px; background: #050308; }
 #card { position: fixed; right: 20px; top: 20px; bottom: 20px; width: min(400px, 36vw); background: var(--paper); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; border-bottom: 7px solid var(--trim); }
 #card h2 { background: var(--tone); color: #fff; padding: 18px 20px; font-size: 27px; transition: background .2s; }
 .go { display: inline-block; background: var(--sun); color: var(--ink) !important; padding: 10px 18px; border-radius: 11px; text-decoration: none; margin: 4px 0 6px; }
@@ -59,6 +60,7 @@ header nav > :hover { background: #f5dfb4; }
 #card-body li + li { margin-top: 6px; }
 #card-body p + p { margin-top: 6px; }
 #card-body a { font-weight: 750; color: #1a5f99; overflow-wrap: anywhere; }
+#card-body iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; }
 #card-body img, #card-body video { display: block; width: 100%; border-radius: 10px; margin-top: 12px; }
 #card-body .when { color: #6d4b58; font-size: 15px; }
 

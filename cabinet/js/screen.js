@@ -49,7 +49,7 @@ export function view(g, t, item, jobs) {
     if (v.paused && v.readyState >= 2) { g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(320, 240, 52, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(304, 212); g.lineTo(304, 268); g.lineTo(350, 240); g.fill(); }
     return;
   }
-  const list = views[item.slug] || [], n = list.length; if (!n) return; const k = t / 4.5, i = Math.floor(k) % n, image = list[i], f = k % 1; if (image) fit(image, image.width, image.height); const next = list[(i + 1) % n]; if (n > 1 && next && f > .92) { g.fillStyle = `rgba(5,3,8,${(f - .92) / .08})`; g.fillRect(0, 0, SW, SH); }
+  const list = views[item.slug] || [], n = list.length; if (!n) { if (stills[item.slug]) fit(stills[item.slug], SW, SH); return; } const k = t / 4.5, i = Math.floor(k) % n, image = list[i], f = k % 1; if (image) fit(image, image.width, image.height); const next = list[(i + 1) % n]; if (n > 1 && next && f > .92) { g.fillStyle = `rgba(5,3,8,${(f - .92) / .08})`; g.fillRect(0, 0, SW, SH); }
 }
 const views = {};
 export async function loadView(item) { if (item.shots && !views[item.slug]) views[item.slug] = await Promise.all(item.shots.map(n => loadImage(`cabinet/art/${item.slug}-view${n}.webp`))); }

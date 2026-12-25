@@ -15,9 +15,11 @@ const LINES = {
   'the-amazing-saniboy': 'Out on Google Play, 100,000+ downloads. I built the UI, gameplay and store.', maleficus: 'Multiplayer spell arena for PC. I rebuilt its code and its player setup.', 'tikto-king': 'Mobile board game. I wrote the AI you play against and the turn system.', 'alberts-ark-idle': 'Out on Steam. I built the levels, coins and progress.',
   'draft-fever-bowl': 'Football manager for Steam. I built all of its UI.', 'the-plooshies': 'Party game in the browser. I added the online multiplayer.', 'shells-and-tails': 'Four players on one screen. I built the four mini games.',
 };
-const SHOTS = { 'tikto-king': [1], 'draft-fever-bowl': [1, 2], 'the-plooshies': [1, 2], 'shells-and-tails': [1] };
+const SHOTS = { 'tikto-king': [1], 'draft-fever-bowl': [1, 2, 3, 4, 5, 6], 'the-plooshies': [1, 2], 'shells-and-tails': [1] };
+// Games whose footage lives on YouTube play from there, on the machine's own screen.
+const TAPES = Object.fromEntries(data.projects.map(p => [p.slug, p.vid ? null : p.link?.match(/youtube\.com\/watch\?v=([\w-]+)/)?.[1]]));
 const items = ORDER.map(slug => slug === HOME ? { slug, title: 'My career', line: 'Four studios, 9+ shipped titles, building games since 2019.', open: 'See my career' }
-  : { ...data.projects.find(p => p.slug === slug), line: LINES[slug], shots: SHOTS[slug], open: 'See the game' });
+  : { ...data.projects.find(p => p.slug === slug), line: LINES[slug], shots: SHOTS[slug], tape: TAPES[slug], open: 'See the game' });
 const games = items.filter(p => p.slug !== HOME);
 const N = items.length, mod = i => ((i % N) + N) % N;
 
@@ -34,8 +36,21 @@ function words() {
   for (const e of [$('panel'), $('card')]) { e.style.setProperty('--tone', s.dark); e.style.setProperty('--trim', s.trim); }
   $('title').textContent = p.title; $('line').textContent = p.line; $('play').textContent = p.open; $('link').hidden = !p.link; if (p.link) { $('link').href = p.link; $('link').textContent = p.linkLabel; } $('card-title').textContent = p.title;
   if (p.slug === HOME) $('card-body').innerHTML = `<p class="lead">${data.profile.shippedTitles}+ shipped titles. Building games since ${data.profile.buildingSince}, in studios since ${data.profile.professionalSince}.</p>` + data.experience.map(e => `<h3>${esc(e.studio)}</h3><p class="when">${esc(e.role)}, ${esc(e.dates.replace(' – ', ' to ').replace('Present', 'now'))}</p>${list(e.bullets)}`).join('') + `<h3>Tools I use</h3><p>${esc([...new Set(data.skills.slice(0, 7).flatMap(q => q.items))].join(', '))}</p><p><a href="mailto:${esc(data.profile.email)}">${esc(data.profile.email)}</a></p>`;
-  else $('card-body').innerHTML = `<p class="lead">${esc(p.summary)}</p>${p.link ? `<p><a class="go" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkLabel)}</a></p>` : ''}<p class="when">${esc(lower(p.role))}${p.studio ? `, ${esc(p.studio)}` : ''}</p><p class="when">${esc(lower(p.statusLabel))}</p><p class="when">${esc(p.platform)}, ${esc(p.year)}. ${esc(p.tech.join(', '))}</p>${three ? '' : p.vid ? `<video src="${esc(p.media)}" poster="${esc(p.poster)}" controls muted loop playsinline></video>` : p.shots.map(n => `<img src="cabinet/art/${p.slug}-view${n}.webp" alt="${esc(p.title)}">`).join('')}<h3>The problem</h3><p>${esc(p.challenge)}</p><h3>What I did</h3>${list(p.approach)}<h3>The result</h3><p>${esc(p.outcome)}</p>`;
+  else $('card-body').innerHTML = `<p class="lead">${esc(p.summary)}</p>${p.link ? `<p><a class="go" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkLabel)}</a></p>` : ''}<p class="when">${esc(lower(p.role))}${p.studio ? `, ${esc(p.studio)}` : ''}</p><p class="when">${esc(lower(p.statusLabel))}</p><p class="when">${esc(p.platform)}, ${esc(p.year)}. ${esc(p.tech.join(', '))}</p>${three ? '' : p.tape ? `<iframe src="${tapeURL(p.tape, false)}" title="${esc(p.title)}, video" allow="fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : p.vid ? `<video src="${esc(p.media)}" poster="${esc(p.poster)}" controls muted loop playsinline></video>` : p.shots.map(n => `<img src="cabinet/art/${p.slug}-view${n}.webp" alt="${esc(p.title)}">`).join('')}<h3>The problem</h3><p>${esc(p.challenge)}</p><h3>What I did</h3>${list(p.approach)}<h3>The result</h3><p>${esc(p.outcome)}</p>`;
   $('card-body').scrollTop = 0; document.querySelectorAll('[data-go]').forEach((b, i) => b.toggleAttribute('aria-current', i === index));
+}
+const tapeURL = (id, auto) => `https://www.youtube-nocookie.com/embed/${id}?${new URLSearchParams({ rel: 0, playsinline: 1, enablejsapi: 1, ...(auto && { autoplay: 1, mute: 1, loop: 1, playlist: id }) })}`;
+// The YouTube player laid over the tube. If the page is not allowed to load it, the screenshots stay up instead.
+let tape = null, tapeBlocked = false;
+document.addEventListener('securitypolicyviolation', e => { if (/youtube/.test(e.blockedURI)) { tapeBlocked = true; dropTape(); } });
+function dropTape() { tape?.el.remove(); tape = null; }
+function layTape(p, [x, y, w, h]) {
+  if (tapeBlocked) return;
+  if (tape?.slug !== p.slug) {
+    dropTape(); const el = document.createElement('iframe'); el.id = 'tape'; el.title = `${p.title}, video`; el.allow = 'autoplay; fullscreen; encrypted-media'; el.referrerPolicy = 'strict-origin-when-cross-origin'; el.src = tapeURL(p.tape, !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    tape = { el, slug: p.slug, on: true }; $('stage').after(el);
+  }
+  const at = [x, y, w, h].map(Math.round).join(); if (tape.at !== at) { tape.at = at; Object.assign(tape.el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); }
 }
 const rolling = () => crt.onlyPlay(items[index].vid ? items[index].media : null);
 function setGoal(pos, quiet) {
@@ -47,7 +62,7 @@ const goTo = i => { let d = mod(i - index); if (d > N / 2) d -= N; if (d) walk(d
 function begin() { crt.loadView(items[index]); const p = items[index]; if (p.vid) try { crt.clip(p.media).currentTime = 0; } catch {} rolling(); }
 function enter() { if (mode === 'view' || !three) return; wake(); play('coin'); body.classList.add('moved'); mode = 'view'; body.dataset.mode = 'view'; clock = 0; blink = .16; begin(); three.frame(); }
 function leave() { if (mode !== 'view') return; play('back'); mode = 'hall'; body.dataset.mode = 'hall'; blink = .16; rolling(); three.frame(); }
-function pause() { const p = items[index]; if (!p.vid) return; const v = crt.clip(p.media); if (v.paused) v.play().catch(() => {}); else v.pause(); }
+function pause() { const p = items[index]; if (tape) { tape.on = !tape.on; tape.el.contentWindow.postMessage(JSON.stringify({ event: 'command', func: tape.on ? 'playVideo' : 'pauseVideo', args: [] }), '*'); } if (!p.vid) return; const v = crt.clip(p.media); if (v.paused) v.play().catch(() => {}); else v.pause(); }
 
 // ---------- one set of actions for keys, mouse and touch ----------
 function press(b) { wake(); three?.push(b); play('button'); if (b === 'b') leave(); else if (mode === 'view') pause(); else enter(); }
@@ -130,6 +145,12 @@ function start3D() {
     const mine = machines[index]; if (mode === 'view') crt.view(mine.g, clock, items[index], data.experience); else crt.poster(mine.g, t, items[index], Math.abs(pos - goalPos) < .4, games); if (blink > 0) crt.noise(mine.g, Math.min(1, blink * 6)); mine.map.needsUpdate = true;
     if ((mode === 'hall' || all) && (all || (!(++tick % 3) && Math.abs(speed) < 1.5))) { turn = turn % 6 + 1; for (const k of all ? [-3, -2, -1, 1, 2, 3] : [[-1, 1, -2, 2, -1, 1][turn - 1]]) { const i = mod(index + k), m = machines[i]; if (i !== index) { crt.poster(m.g, t + i * 1.3, items[i], false, games); m.map.needsUpdate = true; } } }
   }
+  // where the glass of a machine is on the page, in pixels
+  function tubeRect(m) {
+    const glass = m.hit[m.hit.length - 1], b = glass.geometry.boundingBox || (glass.geometry.computeBoundingBox(), glass.geometry.boundingBox), xs = [], ys = []; camera.updateMatrixWorld(); glass.updateWorldMatrix(true, false);
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) { V.set(x, y, b.max.z).applyMatrix4(glass.matrixWorld).project(camera); xs.push((V.x + 1) / 2 * W); ys.push((1 - V.y) / 2 * H); }
+    xs.sort((a, b) => a - b); ys.sort((a, b) => a - b); const x = xs[1], y = ys[1], w = xs[2] - x, h = ys[2] - y, k = .035; return [x + w * k, y + h * k, w * (1 - 2 * k), h * (1 - 2 * k)];
+  }
   function advance(dt, t) {
     clock += dt; blink = Math.max(0, blink - dt); if (repeatDir && held[repeatDir] && (repeatIn -= dt) <= 0 && Math.abs(pos - goalPos) < .5) { repeatIn = .2; step(repeatDir); }
     // critically damped spring: starts on the same frame, settles in about a third of a second
@@ -138,6 +159,7 @@ function start3D() {
     const x = pos * GAP, yaw = cam.yaw + clamp(speed * .012, -.1, .1) * (mode === 'hall' ? 1 : 0), cp = Math.cos(cam.pitch); camera.position.set(x + Math.sin(yaw) * cp * cam.d, cam.y + Math.sin(cam.pitch) * cam.d, cam.z + Math.cos(yaw) * cp * cam.d); camera.lookAt(x, cam.y, cam.z); camera.setViewOffset(W, H, -cam.cx, -cam.cy, W, H);
     machines.forEach((m, i) => { const slot = put(i); if (m.slot !== slot) { m.slot = slot; m.root.position.x = slot * GAP; dirty = true; } const f = clamp(1 - Math.abs(slot - pos) * 1.1, 0, 1); m.light(f); const u = m.crt.uniforms.near; u.value += ((mode === 'view' && i === index ? 1 : 0) - u.value) * k; m.pool.material.opacity = .16 + f * .3; m.crt.uniforms.roll.value = 1 - (t * .13 + i * .3) % 1.2; });
     const now = Math.round(pos); if (now !== hall.at) { hall.at = now; dirty = true; } hall.follow(dirty ? x : (hall.x ?? x), machines[index].tint); if (dirty) hall.x = x; hall.light?.(x);
+    const still = mode === 'view' && items[index].tape && Math.abs(pos - goalPos) < .004 && Math.abs(cam.d - goal.d) < .01; if (still) layTape(items[index], tubeRect(machines[index])); else if (tape) dropTape();
     const m = machines[index]; tilt.x += (lean.x - tilt.x) * (1 - Math.exp(-dt * 30)); tilt.y += (lean.y - tilt.y) * (1 - Math.exp(-dt * 30)); m.stick.rotation.set(-tilt.y * .34, tilt.x * .34, 0);
     for (const b of ['a', 'b']) { pushed[b] = Math.max(0, pushed[b] - dt * 7); m.buttons[b].position.z = .002 - .008 * Math.min(1, pushed[b]); }
   }
