@@ -3,6 +3,7 @@ import { SKINS, ORDER, HOME } from './skins.js';
 import { livery } from './art.js';
 import { machineFactory } from './machine.js';
 import { buildHall, GAP } from './hall.js';
+import { buildWorlds } from './worlds.js';
 import * as crt from './screen.js';
 import { play, wake, isMuted, setMuted } from './sound.js';
 
@@ -98,7 +99,7 @@ function start3D() {
   const canvas = $('stage'), touchy = matchMedia('(pointer: coarse)').matches; let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { return null; }
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.04; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 30), hall = buildHall(scene, renderer), machines = [], ray = new THREE.Raycaster(), nd = new THREE.Vector2(), V = new THREE.Vector3();
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 30), hall = buildHall(scene, renderer), worlds = buildWorlds(scene, hall), machines = [], ray = new THREE.Raycaster(), nd = new THREE.Vector2(), V = new THREE.Vector3();
   const cam = { yaw: -.12, pitch: .03, y: 1.12, z: 0, d: 9, cx: 0, cy: 0 }, goal = { ...cam }; let pos = 0, speed = 0, W = 0, H = 0, ppm = 200, ratio = Math.min(devicePixelRatio || 1, touchy ? 1.75 : 2), last = 0, slow = 0, dirty = true, raf = 0, drawn = 0, turn = 0, tick = 0;
   const tilt = { x: 0, y: 0 }, lean = { x: 0, y: 0 }, pushed = { a: 0, b: 0 }, fingers = new Map(); let dragging = null;
 
@@ -160,12 +161,19 @@ function start3D() {
     machines.forEach((m, i) => { const slot = put(i); if (m.slot !== slot) { m.slot = slot; m.root.position.x = slot * GAP; dirty = true; } const f = clamp(1 - Math.abs(slot - pos) * 1.1, 0, 1); m.light(f); const u = m.crt.uniforms.near; u.value += ((mode === 'view' && i === index ? 1 : 0) - u.value) * k; m.pool.material.opacity = .16 + f * .3; m.crt.uniforms.roll.value = 1 - (t * .13 + i * .3) % 1.2; });
     const now = Math.round(pos); if (now !== hall.at) { hall.at = now; dirty = true; } hall.follow(dirty ? x : (hall.x ?? x), machines[index].tint); if (dirty) hall.x = x; hall.light?.(x);
     const still = mode === 'view' && items[index].tape && Math.abs(pos - goalPos) < .004 && Math.abs(cam.d - goal.d) < .01; if (still) layTape(items[index], tubeRect(machines[index])); else if (tape) dropTape();
+    // The room follows the machine you stop at
+    if (Math.abs(pos - goalPos) < .55 && !(dragging && dragging.moved > 6) && worlds.go(items[index].slug, Math.round(goalPos) * GAP, calm.matches)) play('world');
+    if (worlds.step(dt, t, mode === 'view', H * ratio / 900 * 3.4)) dirty = true;
     const m = machines[index]; tilt.x += (lean.x - tilt.x) * (1 - Math.exp(-dt * 30)); tilt.y += (lean.y - tilt.y) * (1 - Math.exp(-dt * 30)); m.stick.rotation.set(-tilt.y * .34, tilt.x * .34, 0);
     for (const b of ['a', 'b']) { pushed[b] = Math.max(0, pushed[b] - dt * 7); m.buttons[b].position.z = .002 - .008 * Math.min(1, pushed[b]); }
   }
   function paint(t, all) { if (all || t - drawn > 1 / 50 || t < drawn) { screens(t, all); drawn = t; } if (dirty) { renderer.shadowMap.needsUpdate = true; dirty = false; } renderer.render(scene, camera); }
+  // Attract mode, like a real cabinet: until somebody touches it, the row walks by itself and shows a new world each time
+  let alone = !calm.matches && !location.hash, wait = 2.4; const awake = () => { alone = false; $('title').setAttribute('aria-live', 'polite'); };
+  for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'focusin']) addEventListener(e, awake, { capture: true, passive: true });
+  function attract(dt) { if (!alone || mode !== 'hall' || (wait -= dt) > 0) return; wait = 5; const url = location.href; setGoal(goalPos + 1); history.replaceState(null, '', url); }
   function loop(ms) {
-    raf = requestAnimationFrame(loop); const t = ms / 1000, raw = last ? t - last : .016; last = t; advance(Math.min(.05, raw), t); paint(t);
+    raf = requestAnimationFrame(loop); const t = ms / 1000, raw = last ? t - last : .016; last = t; attract(Math.min(.05, raw)); advance(Math.min(.05, raw), t); paint(t);
     slow = slow * .95 + (raw > .024 ? .05 : 0); if (slow > .55 && ratio > .8) { ratio = Math.max(.8, ratio - .3); slow = 0; frame(); }
   }
   addEventListener('resize', frame); document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); last = 0; release(); if (document.hidden) crt.onlyPlay(null); else { rolling(); raf = requestAnimationFrame(loop); } });
@@ -175,9 +183,11 @@ function start3D() {
     const [skins] = await Promise.all([Promise.all(items.map(p => livery(p.slug))), Promise.race([crt.loadStills(games), late])]), build = machineFactory();
     items.forEach((p, i) => { const c = document.createElement('canvas'); c.width = crt.SW; c.height = crt.SH; const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.minFilter = THREE.LinearMipmapLinearFilter; map.anisotropy = 4; const m = build(skins[i], map); m.map = map; m.g = c.getContext('2d', { alpha: false }); m.tint = new THREE.Color(SKINS[p.slug].trim); m.pool = hall.ground(m.root, SKINS[p.slug].trim); m.hit.forEach(h => { h.userData.i = i; }); scene.add(m.root); machines.push(m); });
     fromHash(); pos = goalPos; body.classList.add('ready'); frame(); Object.assign(cam, goal); if (!calm.matches) { cam.d *= 1.22; cam.yaw = -.34; } advance(0, 0); items.forEach((p, i) => { crt.poster(machines[i].g, i, p, false, games); machines[i].map.needsUpdate = true; }); rolling(); paint(0, true); raf = requestAnimationFrame(loop);
+    // paint the other worlds while nothing else is happening, so the first walk never stutters
+    const queue = [...worlds.all], later = window.requestIdleCallback || (f => setTimeout(f, 60)); (function next() { const slug = queue.shift(); if (!slug) return; worlds.make(slug); worlds.pictures(slug).forEach(p => renderer.initTexture(p)); if (queue.length === 6) renderer.compile(scene, camera); later(next); })();
   });
   const where = (name, k = 0) => { const m = machines[mod(index + k)]; (name === 'stick' ? m.stick : name === 'screen' ? m.hit[m.hit.length - 1] : m.buttons[name]).getWorldPosition(V).project(camera); return [(V.x + 1) / 2 * W, (1 - V.y) / 2 * H]; };
   // step(): lets the tests drive the picture without waiting for real time
-  window.cabinet = { step(sec, dt = 1 / 30) { cancelAnimationFrame(raf); for (let i = 0; i < sec / dt; i++) { last += dt; advance(dt, last); } dirty = true; paint(last, true); }, state: () => ({ mode, index, pos, goalPos, video: items[index].vid ? [crt.clip(items[index].media).paused, crt.clip(items[index].media).readyState] : null }), info: () => renderer.info.render, where };
+  window.cabinet = { step(sec, dt = 1 / 30) { cancelAnimationFrame(raf); for (let i = 0; i < sec / dt; i++) { last += dt; advance(dt, last); } dirty = true; paint(last, true); }, state: () => ({ mode, index, pos, goalPos, video: items[index].vid ? [crt.clip(items[index].media).paused, crt.clip(items[index].media).readyState] : null }), world: () => worlds.now, info: () => renderer.info.render, where };
   return { frame, push(b) { pushed[b] = 1.4; }, lean(h) { lean.x = (h.right ? 1 : 0) - (h.left ? 1 : 0); lean.y = (h.up ? 1 : 0) - (h.down ? 1 : 0); } };
 }

@@ -34,14 +34,14 @@ function wallArt() {
 const glowArt = () => canvasTexture(128, 128, (g, S) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.42)'); r.addColorStop(.65, 'rgba(255,255,255,.1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, S, S); });
 
 export function buildHall(scene, renderer) {
-  scene.background = new THREE.Color('#2a0f1f'); const wide = GAP * PER * 4, set = new THREE.Group(); scene.add(set);
-  const tiles = tileArt(); tiles.repeat.set(wide / (GAP / 2), 6 / (GAP / 2));
+  scene.background = new THREE.Color('#2a0f1f'); const wide = GAP * PER * 4, set = new THREE.Group(), lamps = new THREE.Group(); set.add(lamps); scene.add(set);
+  const tiles = tileArt(); 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(wide, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tiles, roughness: .38 })); floor.position.z = 2.2; floor.receiveShadow = true; set.add(floor);
-  const paper = wallArt(); paper.repeat.x = wide / GAP; paper.offset.x = .5;
+  const paper = wallArt(); 
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(wide, WALL_H), new THREE.MeshStandardMaterial({ map: paper, roughness: .75 })); wall.position.set(0, WALL_H / 2, -.72); wall.receiveShadow = true; set.add(wall);
   const skirting = new THREE.Mesh(new THREE.BoxGeometry(wide, .1, .03), new THREE.MeshStandardMaterial({ color: '#3a1420', roughness: .5 })); skirting.position.set(0, .05, -.7); set.add(skirting);
   // Enamel pendant lamps, one per machine
-  const n = PER * 4 + 1, o = new THREE.Object3D(), row = (geo, mat, y, z) => { const m = new THREE.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) { o.position.set((i - (n - 1) / 2) * GAP, y, z); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.frustumCulled = false; set.add(m); };
+  const n = PER * 4 + 1, o = new THREE.Object3D(), row = (geo, mat, y, z) => { const m = new THREE.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) { o.position.set((i - (n - 1) / 2) * GAP, y, z); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.frustumCulled = false; lamps.add(m); };
   row(new THREE.LatheGeometry([[.17, 0], [.165, .02], [.1, .075], [.045, .1], [.035, .15], [0, .15]].map(p => new THREE.Vector2(...p)), 28), new THREE.MeshStandardMaterial({ color: '#d9432a', roughness: .3, side: THREE.DoubleSide }), 2.36, .12);
   row(new THREE.SphereGeometry(.055, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff0c4' }), 2.375, .12); row(new THREE.CylinderGeometry(.004, .004, 1, 5), new THREE.MeshBasicMaterial({ color: '#2a0f1f' }), 3.0, .12);
 
@@ -53,6 +53,7 @@ export function buildHall(scene, renderer) {
   const env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){vec3 c=mix(vec3(.32,.16,.16),vec3(.85,.62,.42),smoothstep(-.3,.5,p.y));c+=vec3(3.,2.5,1.8)*smoothstep(.86,.95,dot(p,normalize(vec3(-.45,.75,.5))));c+=vec3(1.6,1.4,1.1)*smoothstep(.06,.0,abs(p.y-.42))*step(.1,p.z);gl_FragColor=vec4(c,1.);}' })));
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(env, .02).texture; scene.environmentIntensity = .34; pmrem.dispose();
   return {
+    floor, wall, skirting, lamps, warm, key, tile: GAP / 2, gap: GAP,
     // Soft dark patch under a machine, and its colour spilling on the shiny floor
     ground(root, color) {
       const flat = (w, h, z, mat, order) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, ...mat })); m.position.set(0, .003 + order * .001, z); m.renderOrder = order; root.add(m); return m; };

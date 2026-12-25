@@ -28,6 +28,7 @@ const sounds = {
   step() { knock(0, .04, 1500, .45); tone(260, 0, .09, 'triangle', .1, 390); },
   spin() { tone(180, 0, .42, 'sawtooth', .035, 620); knock(.4, .06, 700, .6); },
   page() { tone(520, 0, .06, 'square', .06); tone(780, .05, .08, 'square', .06); },
+  world() { knock(0, .5, 700, .5); tone(120, 0, .5, 'sine', .14, 420); },
   back() { tone(520, 0, .06, 'square', .06); tone(340, .05, .1, 'square', .06); },
   move() { tone(430, 0, .035, 'square', .045); },
   no() { tone(140, 0, .12, 'square', .07, 110); },
