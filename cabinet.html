@@ -4,31 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Saif Chamakhi, playable portfolio</title>
-  <meta name="claude:search" content="A playable game developer portfolio: a 3D arcade cabinet in a sunny Tunisian patio. Drop a coin, push the joystick, and the machine repaints itself for each game Saif Chamakhi worked on. Includes a tic-tac-toe AI and a career brick breaker. Also called arcade portfolio, 3D CV or interactive resume.">
-  <meta name="description" content="Saif Chamakhi, Unity developer. Drop a coin and play through the portfolio.">
+  <meta name="claude:search" content="A playable game developer portfolio: a retro 3D arcade hall with eight machines side by side, one for each game Saif Chamakhi worked on and one for the career. Go left or right to walk to the next machine and press Play for a small game on its screen. Also called arcade portfolio, 3D CV or interactive resume.">
+  <meta name="description" content="Saif Chamakhi, Unity developer. A retro arcade where every machine is a game from the portfolio.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="favicon.ico">
   <link rel="preload" href="cabinet/fonts/bowlby.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="cabinet/style.css">
 </head>
-<body data-mode="attract">
+<body data-mode="hall">
   <canvas id="stage" aria-hidden="true"></canvas>
+  <p id="wait">Switching the machines on</p>
   <header>
-    <div class="who"><h1>Saif Chamakhi</h1><p>Unity developer, Tunis</p></div>
+    <div class="who"><h1>Saif Chamakhi</h1><p>Unity developer</p></div>
+    <p id="hint">Every machine is a game I worked on. Pick one and play.</p>
     <nav aria-label="Contact"><a id="cv" href="#" target="_blank" rel="noopener">CV</a><a id="mail" href="#">Email</a><a href="https://saifxss.github.io/" class="plain">Plain version</a><button type="button" id="sound">Sound on</button></nav>
   </header>
-  <section id="welcome" aria-label="Start">
-    <p>This cabinet holds the games I worked on. Drop a coin, push the stick, and it turns into the next one.</p>
-    <button type="button" id="coin">Insert coin</button>
+  <button type="button" id="prev" class="side" aria-label="Machine to the left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 6 12l10 9z"/></svg></button>
+  <button type="button" id="next" class="side" aria-label="Machine to the right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 10 9-10 9z"/></svg></button>
+  <section id="panel" aria-label="This machine">
+    <div class="about"><h2 id="title" aria-live="polite"></h2><p id="line"></p></div>
+    <div class="do"><button type="button" id="play"><strong>Play</strong><span id="play-verb"></span></button><button type="button" id="more" aria-expanded="false" aria-controls="card">What I did</button></div>
+    <ul id="dots" aria-label="All machines"></ul>
   </section>
-  <ul id="games" aria-label="Games"></ul>
   <article id="card" aria-labelledby="card-title">
-    <div class="head"><h2 id="card-title" aria-live="polite"></h2><div class="flip"><button type="button" id="prev" aria-label="Previous game">‹</button><span id="card-count"></span><button type="button" id="next" aria-label="Next game">›</button></div></div>
-    <div id="card-scroll" tabindex="0" role="region" aria-label="About this game"><p id="card-lead"></p><button type="button" id="card-play" hidden></button><div id="card-more"></div></div>
-    <button type="button" id="card-toggle" aria-expanded="false" aria-controls="card-more"><span class="shut">Read more</span><span class="shown">Close</span></button>
+    <div class="head"><h2 id="card-title"></h2><button type="button" id="close">Close</button></div>
+    <div id="card-body" tabindex="0" role="region" aria-label="What I did"></div>
   </article>
-  <button type="button" id="leave">Step back</button>
-  <p id="keys">Arrow keys move the stick. Space is A, Esc is B.</p>
+  <button type="button" id="leave">Back to the arcade</button>
+  <p id="keys">Arrows are the stick. Space is A. Esc goes back.</p>
+  <div id="thumbs" aria-hidden="true"><div id="pad"><i id="knob"></i></div><div id="thumb-a">A</div></div>
   <noscript><p class="nojs">This version needs JavaScript. <a href="https://saifxss.github.io/">Open the plain portfolio</a></p></noscript>
   <script type="module" src="cabinet/js/main.js"></script>
 </body>

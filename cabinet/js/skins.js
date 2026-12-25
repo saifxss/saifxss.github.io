@@ -1,4 +1,4 @@
-// One cabinet, eight liveries. Each game repaints the whole machine.
+// Eight machines, eight liveries.
 // body: painted wood, trim: edge moulding, pop: buttons and stripes, dark: kick panel and story screen.
 export const HOME = 'career';
 export const SKINS = {
@@ -11,6 +11,6 @@ export const SKINS = {
   'the-plooshies':       { body: '#9a5fd0', trim: '#f3b04a', pop: '#3fb6e8', dark: '#3f2170', ink: '#fff2dc' },
   'shells-and-tails':    { body: '#1f3a4d', trim: '#ff8b2b', pop: '#f7a4a4', dark: '#0d1c28', ink: '#ffe9c9' },
 };
-// Released work first, then the rest, then his career as a playable level.
-export const ORDER = ['the-amazing-saniboy', 'maleficus', 'tikto-king', 'alberts-ark-idle', 'draft-fever-bowl', 'the-plooshies', 'shells-and-tails', HOME];
+// The row loops. His own machine stands in the middle of the first view, released work to its right.
+export const ORDER = [HOME, 'the-amazing-saniboy', 'maleficus', 'tikto-king', 'alberts-ark-idle', 'draft-fever-bowl', 'the-plooshies', 'shells-and-tails'];
 export const LETTERED = { maleficus: 'Maleficus', 'tikto-king': 'Tikto King', 'shells-and-tails': 'Shells And Tails' };

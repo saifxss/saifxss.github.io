@@ -1,5 +1,5 @@
-import { text, wrap, button, SW, SH } from './screen.js';
-import { play } from './sound.js';
+import { text, wrap, button, SW, SH } from '../screen.js';
+import { play } from '../sound.js';
 
 // Ultimate tic-tac-toe against minimax with alpha-beta pruning,
 // the same technique Saif used for Tikto King, rebuilt small for the browser.
@@ -44,7 +44,7 @@ export function createTikto() {
     cur = m; play('mark'); put(m); line = ''; if (!finish()) wait = .55;
   };
   return {
-    over: () => !!over, state: () => ({ s, over, level, looked }),
+    hold() {}, over: () => !!over, state: () => ({ s, over, level, looked }),
     dir(d) {
       if (over || wait) return; const [x, y] = cellXY(...cur), v = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[d]; let best = null, bd = 1e9;
       for (const m of legal(s)) { const [u, w] = cellXY(...m), along = (u - x) * v[0] + (w - y) * v[1], off = Math.abs((u - x) * v[1]) + Math.abs((w - y) * v[0]); if (along > 4 && along + off * 2.4 < bd) { bd = along + off * 2.4; best = m; } }

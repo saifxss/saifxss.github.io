@@ -1,5 +1,5 @@
-import { text, wrap, button, SW, SH } from './screen.js';
-import { play } from './sound.js';
+import { text, wrap, button, SW, SH } from '../screen.js';
+import { play } from '../sound.js';
 
 // His career as a brick breaker: four studios, four rows, newest on top.
 const COLS = 6, BW = 99, BH = 30, TOP = 46, COLORS = ['#ee4b2b', '#ffc83d', '#2fb59f', '#4aa3e8'], NIGHT = '#16244a';

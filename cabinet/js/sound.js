@@ -24,7 +24,8 @@ function knock(at, len, freq, vol) {
 const sounds = {
   stick() { knock(0, .035, 1500, .5); knock(.05, .03, 900, .25); },
   button() { knock(0, .03, 2300, .55); tone(150, 0, .05, 'sine', .2, 80); },
-  coin() { knock(0, .05, 5200, .5); tone(2093, .02, .09, 'triangle', .12); tone(2637, .09, .12, 'triangle', .1); knock(.24, .06, 3100, .4); knock(.36, .09, 1100, .6); tone(988, .5, .08, 'square', .09); tone(1319, .58, .42, 'square', .09); },
+  coin() { knock(0, .05, 5200, .5); tone(988, .02, .08, 'square', .09); tone(1319, .1, .4, 'square', .09); },
+  step() { knock(0, .04, 1500, .45); tone(260, 0, .09, 'triangle', .1, 390); },
   spin() { tone(180, 0, .42, 'sawtooth', .035, 620); knock(.4, .06, 700, .6); },
   page() { tone(520, 0, .06, 'square', .06); tone(780, .05, .08, 'square', .06); },
   back() { tone(520, 0, .06, 'square', .06); tone(340, .05, .1, 'square', .06); },

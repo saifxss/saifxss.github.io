@@ -20,7 +20,7 @@ const roundRect = (w, h, r, Type = THREE.Shape) => {
   s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
 };
 
-export function buildMachine(screenTexture) {
+function buildTemplate() {
   const root = new THREE.Group();
   const paint = new THREE.MeshPhysicalMaterial({ roughness: .42, clearcoat: .6, clearcoatRoughness: .22 });
   const trim = new THREE.MeshPhysicalMaterial({ roughness: .3, clearcoat: .8, clearcoatRoughness: .15 });
@@ -69,7 +69,7 @@ export function buildMachine(screenTexture) {
   tube.computeVertexNormals();
   add(new THREE.PlaneGeometry(.6, .435), new THREE.MeshBasicMaterial({ color: '#030304' }), glass, 0, 0, -.012).castShadow = false;
   const crt = new THREE.ShaderMaterial({
-    uniforms: { map: { value: screenTexture }, power: { value: 1 }, roll: { value: 0 } },
+    uniforms: { map: { value: null }, power: { value: 1 }, roll: { value: 0 } },
     vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform sampler2D map;uniform float power,roll;varying vec2 u;
       void main(){
@@ -125,19 +125,36 @@ export function buildMachine(screenTexture) {
   // Bolts on the deck
   for (const x of [-.31, .31]) for (const y of [-.1, .1]) add(lathe([[0, .004], [.004, .0035], [.007, 0]], 12), steel, deck, x, y, .001);
 
-  // Generous invisible touch targets
-  const ghost = new THREE.MeshBasicMaterial({ visible: false }), hit = [];
-  const target = (name, parent, x, y, z, w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ghost); m.position.set(x, y, z); m.name = name; parent.add(m); hit.push(m); };
-  target('stick', deck, -.19, 0, .05, .17, .2, .13); target('a', deck, .115, .015, .01, .115, .17, .03); target('b', deck, .235, .015, .01, .11, .17, .03);
-  target('coin', door, 0, 0, .02, .27, .34, .03); hit.push(tubeMesh);
+  return { root, deck, glass, stick, a, b, tubeMesh, paint, trim, sideArt, deckArt, kickArt, marqueeArt, knob, capA, capB, crt, reject };
+}
 
-  const slot = new THREE.Object3D(); slot.position.set(.056, .075, .03); door.add(slot);
-  return {
-    root, hit, stick, buttons: { a, b }, crt, slot, reject,
-    wear(l) {
-      const s = l.skin; paint.color.set(s.body); trim.color.set(s.trim); knob.color.set(s.trim); capA.color.set(s.pop); capB.color.set(s.ink);
-      for (const [mat, map] of [[sideArt, l.side], [deckArt, l.deck], [kickArt, l.kick], [marqueeArt, l.marquee]]) { mat.map = map; mat.needsUpdate = true; }
-    },
-    glow(k) { marqueeArt.color.setScalar(.9 + k * .22); },
+// Every machine shares the same few merged meshes, so a row of eight stays cheap to draw.
+export function machineFactory() {
+  const T = buildTemplate(), stays = new Set([T.stick, T.a, T.b, T.tubeMesh]), groups = new Map(), m4 = new THREE.Matrix4(); T.root.updateMatrixWorld(true);
+  (function walk(o) {
+    if (stays.has(o)) return;
+    if (o.isMesh) {
+      if (!groups.has(o.material)) groups.set(o.material, []); const count = o.isInstancedMesh ? o.count : 1;
+      for (let i = 0; i < count; i++) { const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); if (o.isInstancedMesh) { o.getMatrixAt(i, m4); geo.applyMatrix4(m4); } groups.get(o.material).push(geo.applyMatrix4(o.matrixWorld)); }
+    }
+    o.children.forEach(walk);
+  })(T.root);
+  const merged = [...groups].map(([mat, list]) => {
+    const geo = new THREE.BufferGeometry();
+    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) { const all = new Float32Array(list.reduce((n, q) => n + q.attributes[name].array.length, 0)); let at = 0; for (const q of list) { all.set(q.attributes[name].array, at); at += q.attributes[name].array.length; } geo.setAttribute(name, new THREE.BufferAttribute(all, size)); }
+    return [mat, geo];
+  });
+  const ghost = new THREE.MeshBasicMaterial({ visible: false }), own = new Set([T.paint, T.trim, T.sideArt, T.deckArt, T.kickArt, T.marqueeArt, T.knob, T.capA, T.capB, T.crt]);
+  return function machine(l, screenTexture) {
+    const root = new THREE.Group(), hit = [], mine = new Map(), mat = m => { if (!own.has(m)) return m; if (!mine.has(m)) mine.set(m, m.clone()); return mine.get(m); };
+    for (const [m, geo] of merged) { const mesh = new THREE.Mesh(geo, mat(m)); mesh.castShadow = mesh.receiveShadow = !m.isMeshBasicMaterial; root.add(mesh); }
+    const deck = new THREE.Group(), glass = new THREE.Group(); T.deck.matrixWorld.decompose(deck.position, deck.quaternion, deck.scale); T.glass.matrixWorld.decompose(glass.position, glass.quaternion, glass.scale); root.add(deck, glass);
+    const put = (o, parent) => { const c = o.clone(); c.traverse(q => { if (q.isMesh) q.material = mat(q.material); }); parent.add(c); return c; };
+    const stick = put(T.stick, deck), a = put(T.a, deck), b = put(T.b, deck), tube = put(T.tubeMesh, glass); mat(T.crt).uniforms.map.value = screenTexture;
+    const target = (name, parent, x, y, z, w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ghost); m.position.set(x, y, z); m.name = name; parent.add(m); hit.push(m); };
+    target('stick', deck, -.19, 0, .05, .2, .24, .13); target('a', deck, .115, .015, .01, .115, .2, .03); target('b', deck, .235, .015, .01, .12, .2, .03); target('body', root, 0, .95, -.19, .78, 1.9, .44); hit.push(tube);
+    const s = l.skin; mat(T.paint).color.set(s.body); mat(T.trim).color.set(s.trim); mat(T.knob).color.set(s.trim); mat(T.capA).color.set(s.pop); mat(T.capB).color.set(s.ink);
+    for (const [m, map] of [[T.sideArt, l.side], [T.deckArt, l.deck], [T.kickArt, l.kick], [T.marqueeArt, l.marquee]]) mat(m).map = map;
+    return { root, hit, stick, buttons: { a, b }, crt: mat(T.crt), light(k) { mat(T.marqueeArt).color.setScalar(.55 + k * .57); mat(T.crt).uniforms.power.value = .6 + k * .4; } };
   };
 }
