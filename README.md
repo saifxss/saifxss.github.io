@@ -15,6 +15,8 @@ npm run serve
 
 Set `PORT` to use another local port. GitHub Pages publishes the committed static files from `main`; building alone does not publish.
 
+`/cabinet.html` is a second take on the arcade, not linked from the site and set to noindex. It is a colour cabinet in a patio that repaints itself for each game, with a playable tic-tac-toe AI and a career brick breaker. Its code and art live in `cabinet/`; text comes from `data/portfolio.json`. There is no build step for it. Add `?no3d` for the flat version.
+
 ## Content and source
 
 - `data/portfolio.json` is the single source of truth for profile details, projects, release status, experience, tools, skills, education, languages, and the curated one-page résumé (`resume`).
