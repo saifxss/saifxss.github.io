@@ -14,3 +14,6 @@ js/*.js -text
 css/*.css -text
 vendor/*.js -text
 *.pdf binary
+
+# Pile Up is one finished file, copied in as built.
+pile-up/index.html -text
