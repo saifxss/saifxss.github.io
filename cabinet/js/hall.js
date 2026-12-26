@@ -33,11 +33,14 @@ function wallArt() {
 }
 const glowArt = () => canvasTexture(128, 128, (g, S) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.42)'); r.addColorStop(.65, 'rgba(255,255,255,.1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, S, S); });
 
-export function buildHall(scene, renderer) {
+// The page version starts in a black studio: a dark mirror floor and no wall to see.
+const dark = (w, h, c, speck) => { const m = canvasTexture(w, h, g => { g.fillStyle = c; g.fillRect(0, 0, w, h); for (let i = 0; i < speck; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .05})`; g.fillRect(rnd() * w, rnd() * h, 1, 1); } }); m.wrapS = m.wrapT = THREE.RepeatWrapping; return m; };
+
+export function buildHall(scene, renderer, studio) {
   scene.background = new THREE.Color('#2a0f1f'); const wide = GAP * PER * 4, set = new THREE.Group(), lamps = new THREE.Group(); set.add(lamps); scene.add(set);
-  const tiles = tileArt(); 
+  const tiles = studio ? dark(256, 256, '#0b0a0d', 400) : tileArt(); 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(wide, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tiles, roughness: .38 })); floor.position.z = 2.2; floor.receiveShadow = true; set.add(floor);
-  const paper = wallArt(); 
+  const paper = studio ? dark(64, 64, '#000000', 0) : wallArt(); 
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(wide, WALL_H), new THREE.MeshStandardMaterial({ map: paper, roughness: .75 })); wall.position.set(0, WALL_H / 2, -.72); wall.receiveShadow = true; set.add(wall);
   const skirting = new THREE.Mesh(new THREE.BoxGeometry(wide, .1, .03), new THREE.MeshStandardMaterial({ color: '#3a1420', roughness: .5 })); skirting.position.set(0, .05, -.7); set.add(skirting);
   // Enamel pendant lamps, one per machine

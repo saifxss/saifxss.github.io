@@ -1,0 +1,73 @@
+// Writes portfolio.html from data/portfolio.json, so the page always says the same as the rest of the site.
+// Run: node portfolio/build.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+const data = JSON.parse(readFileSync(new URL('../data/portfolio.json', import.meta.url))), { profile: me } = data;
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), list = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+const plain = s => s.replaceAll(' · ', ', '), dates = d => d.replace(' – ', ' to ').replace('Present', 'now');
+const ORDER = ['the-amazing-saniboy', 'maleficus', 'tikto-king', 'alberts-ark-idle', 'draft-fever-bowl', 'the-plooshies', 'shells-and-tails'], games = ORDER.map(s => data.projects.find(p => p.slug === s));
+const thumb = p => p.vid ? p.poster : `cabinet/art/${p.slug}-screen.webp`;
+const media = p => p.vid ? `<video src="${p.media}" poster="${p.poster}" controls muted loop playsinline preload="none"></video>` : `<img src="${thumb(p)}" alt="${esc(p.title)}" loading="lazy">`;
+const entry = p => `<details class="entry" id="list-${p.slug}"><summary><img src="${thumb(p)}" alt="" loading="lazy"><h3>${esc(p.title)}</h3><p>${esc(plain(p.statusLabel))}, ${esc(p.year)}</p></summary><div class="entry-body"><div>${media(p)}</div><div><p class="lead">${esc(p.summary)}</p><p class="quiet">${esc(plain(p.role))}${p.studio ? `, ${esc(p.studio)}` : ''}. ${esc(p.tech.join(', '))}.</p><h4>The problem</h4><p>${esc(p.challenge)}</p><h4>What I did</h4>${list(p.approach)}<h4>The result</h4><p>${esc(p.outcome)}</p>${p.link ? `<p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkLabel)}</a></p>` : ''}</div></div></details>`;
+const job = j => { const mine = games.filter(p => p.studio === j.studio); return `<li><div class="who"><h3>${esc(j.studio)}</h3><p>${esc(j.role)}</p><p>${esc(dates(j.dates))}</p></div><div class="what">${list(j.bullets)}${mine.length ? `<div class="made">${mine.map(p => `<a href="#${p.slug}" data-to="${p.slug}"><img src="${thumb(p)}" alt="" loading="lazy" width="160" height="100"><span>${esc(p.title)}</span></a>`).join('')}</div>` : ''}</div></li>`; };
+const cv = (c = '') => `<a class="btn full${c}" href="${esc(me.resume)}" target="_blank" rel="noopener">Download CV</a>`, mail = `<a class="btn" href="mailto:${esc(me.email)}">Email me</a>`;
+
+writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
+<!-- Written by portfolio/build.mjs from data/portfolio.json. Change those, not this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${esc(me.name)}, ${esc(me.title)}</title>
+  <meta name="description" content="${esc(me.name)}, Unity developer with ${me.shippedTitles}+ shipped titles. Scroll, and one arcade machine turns into all his games.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="favicon.ico">
+  <link rel="preload" href="portfolio/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="portfolio/style.css">
+</head>
+<body>
+<a class="skip" href="#experience">Skip to experience</a>
+<header id="top">
+  <a class="mark" href="#home">${esc(me.name)}</a>
+  <nav aria-label="Sections"><a href="#work">Games</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+  <div class="tools"><button type="button" id="sound" aria-pressed="false" hidden>Sound off</button>${cv(' small')}</div>
+</header>
+<main>
+  <div id="show">
+    <span id="home" class="spot"></span><span id="work" class="spot"></span>
+    <div id="stage" data-mode="page">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="hero">
+        <h1>I build games in Unity.</h1>
+        <p class="lead">${me.shippedTitles}+ shipped titles, one with 100,000+ downloads. I do gameplay, UI and multiplayer for mobile, web and PC.</p>
+        <div class="row"><a class="btn full" href="#work" id="start">See the games</a>${mail}</div>
+      </div>
+      <section id="now" aria-label="Games">
+        <div class="say"><p id="state"></p><h2 id="title">Games</h2><p id="line"></p></div>
+        <div class="row"><button type="button" class="btn full" id="open">See full details</button><a class="btn" id="link" target="_blank" rel="noopener" hidden></a></div>
+        <ul id="names">${games.map((p, i) => `<li><button type="button" data-go="${i}"><span>${esc(p.title.replace('The Amazing ', '').replace(' Idle', ''))}</span></button></li>`).join('')}</ul>
+      </section>
+      <button type="button" id="prev" class="side" aria-label="Previous game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+      <button type="button" id="next" class="side" aria-label="Next game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+      <article id="card" aria-labelledby="card-title"><h2 id="card-title"></h2><div id="card-body" tabindex="0" role="region" aria-label="About this game"></div></article>
+      <button type="button" id="leave" class="btn full">Back to the page</button>
+    </div>
+  </div>
+
+  <section id="list"><div class="wrap"><h2>Games</h2>${games.map(entry).join('')}</div></section>
+
+  <section id="experience"><div class="wrap"><h2>Experience</h2><ol class="jobs">${data.experience.map(job).join('')}</ol><p class="quiet earlier">${esc(data.earlierWork)}</p></div></section>
+
+  <section id="skills"><div class="wrap"><h2>Skills</h2><dl>${data.resume.skills.map(s => `<div><dt>${esc(s.label.replace(' & ', ' and '))}</dt><dd>${esc(s.text)}</dd></div>`).join('')}</dl></div></section>
+
+  <section id="contact"><div class="wrap"><h2>Let's make a game.</h2>
+    <a class="mail" href="mailto:${esc(me.email)}">${esc(me.email)}</a>
+    <p class="quiet">${esc(me.location)}. ${esc(plain(me.availability))}.</p>
+    <div class="row">${cv()}<a class="btn" href="${esc(me.linkedin)}" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="${esc(me.github)}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="tel:${esc(me.phone.replaceAll(' ', ''))}">${esc(me.phone)}</a></div>
+    <p class="quiet">${esc(data.education[0].title)}, ${esc(data.education[0].institution)}. ${data.languages.map(l => `${esc(l.name)} (${esc(l.level.toLowerCase())})`).join(', ')}.</p>
+  </div><a class="again" href="#work" aria-label="Back to the games"><img src="portfolio/row.webp" alt="" loading="lazy" width="2400" height="640"></a></section>
+</main>
+<script type="module" src="portfolio/js/page.js"></script>
+</body>
+</html>
+`);
