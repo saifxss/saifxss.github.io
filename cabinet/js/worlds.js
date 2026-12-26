@@ -6,15 +6,16 @@ import { SKINS, HOME, ORDER } from './skins.js';
 // A world is a painted floor, a painted wall, light, a few props and drifting particles. Scenery only, nothing to play.
 const SIZE = 4.08, WALL_H = 3.2, FLOOR_BACK = -.8;
 let seed = 5; const rnd = (a = 1, b = 0) => { seed = (seed * 16807) % 2147483647; return b + (a - b) * (seed / 2147483647); };
+export const brush = { rect: (...a) => rect(...a), disc: (...a) => disc(...a), poly: (...a) => poly(...a), line: (...a) => line(...a), cloud: (...a) => cloud(...a), tree: (...a) => tree(...a) };
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), back = t => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
 
 // ---------- painting, in metres. x = 0 is the middle of the machine ----------
 const PX = 251;
-function wallPaint(draw) {
+export function wallPaint(draw) {
   return canvasTexture(1024, 804, (g, w, h) => { g.scale(PX, -PX); g.translate(SIZE / 2, -WALL_H); draw(g); const v = g.createLinearGradient(0, 2.1, 0, 3.2); v.addColorStop(0, 'rgba(20,8,24,0)'); v.addColorStop(1, 'rgba(20,8,24,.55)'); g.fillStyle = v; g.fillRect(-SIZE / 2, 0, SIZE, WALL_H); });
 }
 // on the floor y is the distance towards the viewer
-const floorPaint = draw => canvasTexture(1024, 1024, g => { g.scale(PX, PX); g.translate(SIZE / 2, -FLOOR_BACK); draw(g); });
+export const floorPaint = draw => canvasTexture(1024, 1024, g => { g.scale(PX, PX); g.translate(SIZE / 2, -FLOOR_BACK); draw(g); });
 const rect = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const fillAll = (g, c) => rect(g, c, -SIZE, -1, SIZE * 2, 6);
 const disc = (g, c, x, y, r, ry = r) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, ry, 0, 0, TAU); g.fill(); };
@@ -56,7 +57,7 @@ const football = () => melt([part(ball(.1, 22, 16), '#8a4320', 0, 0, 0, 0, 0, 0,
 // Props: at = where it stands, by the machine. air = floats. d = seconds after the wave starts.
 const prop = (o, x, y, z, move = 'stand', k = 1) => ({ o, x, y, z, move, k, ph: rnd(6.28) });
 const TOP = 1.84;
-const WORLDS = {
+export const WORLDS = {
   'the-amazing-saniboy': {
     light: ['#eaf6ff', '#8fa3b4', .85, '#ffffff', 1.05], back: '#a9cfe6', mote: { mode: 1, n: 46, size: 26, a: '#ffffff', b: '#bfe8ff', ring: 1 },
     floor: g => { fillAll(g, '#9aa5a8'); for (let x = -8; x < 8; x++) for (let y = -4; y < 14; y++) { const v = rnd(8) | 0; rect(g, Math.abs(x + .5) < 1.2 ? `rgb(${120 + v * 2},${182 + v * 2},${214 + v * 2})` : `rgb(${226 - v * 2},${223 - v * 2},${210 - v * 2})`, x * .255 + .006, y * .255 + .006, .243, .243); } for (let i = 0; i < 34; i++) { const x = rnd(2, -2), y = rnd(3, .3), c = ['#9fbf4b', '#c66a3a', '#7fa644'][i % 3]; disc(g, c, x, y, rnd(.05, .02), .02); } },
@@ -146,9 +147,9 @@ function surface(mat, isWall, home, homeSize, homeShift) {
   };
   return { u, set(k, map, size, shift, fx, own = .12) { u['own' + k].value = own; u['map' + k].value = map; u['box' + k].value.set(...size, shift, 0); u['fx' + k].value = fx; }, home: [home, homeSize, homeShift, 0] };
 }
-const wave = { reach: { value: 9 }, time: { value: 0 }, heart: { value: new THREE.Vector2(0, .3) }, rim: { value: new THREE.Color('#fff') } };
+export const wave = { reach: { value: 9 }, time: { value: 0 }, heart: { value: new THREE.Vector2(0, .3) }, rim: { value: new THREE.Color('#fff') } };
 
-function dust(scene) {
+export function dust(scene) {
   const n = 90, geo = new THREE.BufferGeometry(), s = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) s[i] = rnd(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('seed', new THREE.BufferAttribute(s, 4));
   const u = { time: wave.time, mode: { value: 1 }, fast: { value: 0 }, size: { value: 10 }, look: { value: 0 }, add: { value: 0 }, show: { value: 0 }, near: { value: 1 }, px: { value: 1 }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() } };
   const mat = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,

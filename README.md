@@ -17,6 +17,8 @@ Set `PORT` to use another local port. GitHub Pages publishes the committed stati
 
 `/cabinet.html` is a second take on the arcade, not linked from the site and set to noindex. It is a retro hall with one machine per game and one for his career, each showing the real footage, description and links up close. Stopping at a machine turns the whole hall into that game's world (`cabinet/js/worlds.js`). Its code and art live in `cabinet/`; text comes from `data/portfolio.json`. There is no build step for it. Add `?no3d` for the flat version.
 
+`/popup.html` is a third take, also unlinked and noindex: a pop-up book with one game per spread, the real footage on a paper screen and characters cut out of the key art. Its code and art live in `popup/` (it borrows the painted worlds and sound from `cabinet/js/`); what stands on each page is listed in `popup/js/spreads.js`. `?no3d` gives a plain list.
+
 ## Content and source
 
 - `data/portfolio.json` is the single source of truth for profile details, projects, release status, experience, tools, skills, education, languages, and the curated one-page résumé (`resume`).

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Saif Chamakhi, a pop-up book of games</title>
+  <meta name="description" content="The games Saif Chamakhi worked on, as a pop-up book. Turn a page and the game stands up, with its real footage.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#e8552f">
+  <link rel="preload" href="popup/fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="popup/style.css">
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <p id="wait">Folding the paper</p>
+  <header>
+    <div class="who"><h1>Saif Chamakhi</h1><p>Unity developer</p></div>
+    <nav aria-label="Contact"><a id="cv" href="#" target="_blank" rel="noopener">CV</a><a id="mail" href="#">Email</a><a href="https://saifxss.github.io/" class="plain">Plain version</a><button type="button" id="sound">Sound on</button></nav>
+  </header>
+  <button type="button" id="prev" class="side" aria-label="Page back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 6 12l10 9z"/></svg></button>
+  <button type="button" id="next" class="side" aria-label="Turn the page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 10 9-10 9z"/></svg></button>
+  <section id="panel" aria-label="This page">
+    <div class="about"><h2 id="title"></h2><p id="line"></p></div>
+    <div class="do"><button type="button" id="play"></button><a id="link" target="_blank" rel="noopener" hidden></a></div>
+  </section>
+  <ul id="tabs" aria-label="All pages"></ul>
+  <dialog id="more" aria-labelledby="more-title">
+    <div class="head"><h2 id="more-title"></h2><button type="button" id="close">Close</button></div>
+    <div id="more-body" tabindex="0" role="region" aria-label="Details"></div>
+  </dialog>
+  <main id="plain" hidden></main>
+  <noscript><p class="nojs">This version needs JavaScript. <a href="https://saifxss.github.io/">Open the plain portfolio</a></p></noscript>
+  <script type="module" src="popup/js/main.js"></script>
+</body>
+</html>
