@@ -18,7 +18,7 @@ try {
  const {context,page}=await setup({viewport:{width:1440,height:900},reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
 
  // Homepage: what he does, proof, CV and contact are all present.
- await page.goto(base);
+ await page.goto(base+'/flat.html');
  assert(await page.locator('.hero h1').isVisible());assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.hero h1').textContent(),data.profile.title);
  assert.equal(await page.locator('#machine-canvas').count(),0);
  const nums=await page.locator('.nums').innerText();for(const value of [data.profile.shippedTitles+'+',String(data.experience.length),'100k+','4.7'])assert(nums.includes(value),'proof numbers: '+value);
@@ -47,8 +47,8 @@ try {
  // Keyboard, thumbnail jump and the /?project= deep link used by project pages.
  await page.locator('#maleficus summary').focus();await page.keyboard.press('Enter');assert(await isOpen(page,'maleficus'));
  await page.locator('[data-jump="tikto-king"]').click();await page.waitForFunction(()=>document.getElementById('tikto-king').open);assert(page.url().endsWith('#tikto-king'));
- await page.goto(base+'/?project=shells-and-tails#work');await page.waitForFunction(()=>document.getElementById('shells-and-tails').open);
- await page.goto(base);await page.screenshot({path:'test-results/final-normal-desktop.png'});
+ await page.goto(base+'/flat.html?project=shells-and-tails#work');await page.waitForFunction(()=>document.getElementById('shells-and-tails').open);
+ await page.goto(base+'/flat.html');await page.screenshot({path:'test-results/final-normal-desktop.png'});
 
  // Experience and skills come straight from the data file.
  const experience=await page.locator('#experience').innerText();for(const role of data.experience)for(const value of [role.studio,role.dates,role.highlight])assert(experience.includes(value),'experience: '+value);
@@ -62,7 +62,7 @@ try {
  await context.close();console.log('PASS homepage proof, CV, collapsible game cards, deep links, and full static case pages');
 
  for(const [width,height] of [[320,740],[390,844],[768,1024],[1024,768],[2560,1440],[568,320]]){
-  const {context,page}=await setup({viewport:{width,height},reducedMotion:'reduce',hasTouch:width<700,isMobile:width<700});await page.goto(base);await fit(page,width+' normal');
+  const {context,page}=await setup({viewport:{width,height},reducedMotion:'reduce',hasTouch:width<700,isMobile:width<700});await page.goto(base+'/flat.html');await fit(page,width+' normal');
   // A Download CV action is always on screen without scrolling: header on wide screens, plus a fixed bar on narrow ones.
   assert(await page.locator('.top a[data-cv]').isVisible(),width+': header CV');
   if(width<=900){assert(await page.locator('.bar a[data-cv]').isVisible(),width+': bottom bar CV');assert(await page.locator('.bar a[href^="mailto:"]').isVisible(),width+': bottom bar email');const cv=await page.locator('.bar a[data-cv]').boundingBox();assert(cv.height>=44&&cv.y+cv.height<=height+1,width+': bar inside viewport');}
@@ -70,7 +70,7 @@ try {
   await page.locator('#draft-fever-bowl summary').click();assert(await isOpen(page,'draft-fever-bowl'));await page.locator('#toggle-all').click();assert.deepEqual(await openStates(page),Array(7).fill(true));await fit(page,width+' all cards open');
   for(const summary of await page.locator('details[data-game] summary').all()){const box=await summary.boundingBox();assert(box.height>=44,width+': card header is a comfortable tap target');}
   await page.goto(base+'/projects/the-amazing-saniboy/');await fit(page,width+' project page');assert(await page.locator('.top a[data-cv]').isVisible(),width+': project page CV');if(width===390)await page.screenshot({path:'test-results/final-project-mobile.png'});
-  if(width===390){await page.goto(base);await page.screenshot({path:'test-results/final-normal-mobile.png'});await page.locator('#contact').scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/final-contact-mobile.png'});}
+  if(width===390){await page.goto(base+'/flat.html');await page.screenshot({path:'test-results/final-normal-mobile.png'});await page.locator('#contact').scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/final-contact-mobile.png'});}
   await page.goto(base+'/arcade.html#work');await settle(page);assert.equal(await page.locator('.project-topline h2').textContent(),'Maleficus');await bounds(page,width+' arcade');assert.equal(await page.locator('#board-resume').getAttribute('href'),data.profile.resume);
   const selector=page.locator('[data-project-select]');if(await selector.isVisible())await selector.selectOption('0');else await page.locator('#screen-content [data-project="0"]').click();assert.equal(await page.locator('.project-status').innerText(),data.projects[0].statusLabel);
   for(const section of ['about','experience','stack','contact']){await page.locator(`[data-board-section="${section}"]`).click();await bounds(page,width+' '+section);}
@@ -78,7 +78,7 @@ try {
   await context.close();console.log('PASS '+width+'x'+height+': normal, CV reach, game cards, arcade sections/board');
  }
  const noJS=await setup({javaScriptEnabled:false,viewport:{width:390,height:844}});
- await noJS.page.goto(base);assert.equal(await noJS.page.locator('details[data-game]').count(),7);assert(await noJS.page.locator('#the-amazing-saniboy').evaluate(d=>d.open));assert(await noJS.page.locator('.bar a[data-cv]').isVisible());assert(await noJS.page.locator('#toggle-all').isHidden());await noJS.page.locator('#draft-fever-bowl summary').click();assert(await noJS.page.locator('#draft-fever-bowl').evaluate(d=>d.open));await fit(noJS.page,'noJS home');
+ await noJS.page.goto(base+'/flat.html');assert.equal(await noJS.page.locator('details[data-game]').count(),7);assert(await noJS.page.locator('#the-amazing-saniboy').evaluate(d=>d.open));assert(await noJS.page.locator('.bar a[data-cv]').isVisible());assert(await noJS.page.locator('#toggle-all').isHidden());await noJS.page.locator('#draft-fever-bowl summary').click();assert(await noJS.page.locator('#draft-fever-bowl').evaluate(d=>d.open));await fit(noJS.page,'noJS home');
  await noJS.page.goto(base+'/projects/maleficus/');assert.equal(await noJS.page.locator('#project-screen .case-title').textContent(),'Maleficus');assert.equal(await noJS.page.locator('.case-project-navigation a[data-project]').count(),7);assert(await noJS.page.locator('[data-share]').isHidden());assert(await noJS.page.locator('.bar a[data-cv]').isVisible());assert.equal(await noJS.page.locator('.hero,#experience,#stack').count(),0);await fit(noJS.page,'noJS');await noJS.context.close();
  for(const mode of ['no-webgl','save-data','module-failure']){
   const {context,page}=await setup({viewport:{width:390,height:844}});

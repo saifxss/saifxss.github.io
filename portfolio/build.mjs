@@ -1,4 +1,4 @@
-// Writes portfolio.html from data/portfolio.json, so the page always says the same as the rest of the site.
+// Writes index.html, the front page, from data/portfolio.json, so the page always says the same as the rest of the site.
 // Run: node portfolio/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 const data = JSON.parse(readFileSync(new URL('../data/portfolio.json', import.meta.url))), { profile: me } = data;
@@ -11,7 +11,7 @@ const entry = p => `<details class="entry" id="list-${p.slug}"><summary><img src
 const job = j => { const mine = games.filter(p => p.studio === j.studio); return `<li><div class="who"><h3>${esc(j.studio)}</h3><p>${esc(j.role)}</p><p>${esc(dates(j.dates))}</p></div><div class="what">${list(j.bullets)}${mine.length ? `<div class="made">${mine.map(p => `<a href="#${p.slug}" data-to="${p.slug}"><img src="${thumb(p)}" alt="" loading="lazy" width="160" height="100"><span>${esc(p.title)}</span></a>`).join('')}</div>` : ''}</div></li>`; };
 const cv = (c = '') => `<a class="btn full${c}" href="${esc(me.resume)}" target="_blank" rel="noopener">Download CV</a>`, mail = `<a class="btn" href="mailto:${esc(me.email)}">Email me</a>`;
 
-writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
+writeFileSync(new URL('../index.html', import.meta.url), `<!DOCTYPE html>
 <!-- Written by portfolio/build.mjs from data/portfolio.json. Change those, not this file. -->
 <html lang="en">
 <head>
@@ -19,7 +19,16 @@ writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${esc(me.name)}, ${esc(me.title)}</title>
   <meta name="description" content="${esc(me.name)}, Unity developer with ${me.shippedTitles}+ shipped titles. Scroll, and one arcade machine turns into all his games.">
-  <meta name="robots" content="noindex">
+  <meta name="author" content="${esc(me.name)}">
+  <link rel="canonical" href="https://saifxss.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${esc(me.name)}, ${esc(me.title)}">
+  <meta property="og:description" content="${me.shippedTitles}+ shipped titles, one with 100,000+ downloads. Gameplay, UI and multiplayer for mobile, web and PC.">
+  <meta property="og:url" content="https://saifxss.github.io/">
+  <meta property="og:image" content="https://saifxss.github.io/portfolio/share.jpg">
+  <meta property="og:image:alt" content="An arcade machine with the name ${esc(me.name)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.title, url: 'https://saifxss.github.io', email: me.email, sameAs: [me.github, me.linkedin] }).replaceAll('<', '\\u003c')}</script>
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.ico">
   <link rel="preload" href="portfolio/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,6 +37,7 @@ writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
 <body>
 <a class="skip" href="#experience">Skip to experience</a>
 <header id="top">
+  <div id="way" aria-hidden="true"><i></i></div>
   <a class="mark" href="#home">${esc(me.name)}</a>
   <nav aria-label="Sections"><i id="coin" aria-hidden="true"></i><a href="#work">Games</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
   <div class="tools"><button type="button" id="sound" aria-pressed="false" hidden>Sound off</button>${cv(' small')}</div>
@@ -42,6 +52,7 @@ writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
         <p class="lead">${me.shippedTitles}+ shipped titles, one with 100,000+ downloads. I do gameplay, UI and multiplayer for mobile, web and PC.</p>
         <div class="row"><a class="btn full" href="#work" id="start">See the games</a>${mail}</div>
       </div>
+      <button type="button" id="hint"><span class="mouse" aria-hidden="true"></span><span class="by-mouse">Scroll down</span><span class="by-hand">Swipe up</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
       <section id="now" aria-label="Games">
         <div class="say"><p id="state"></p><h2 id="title">Games</h2><p id="line"></p></div>
         <div class="row"><button type="button" class="btn full" id="open">See full details</button><a class="btn" id="link" target="_blank" rel="noopener" hidden></a></div>

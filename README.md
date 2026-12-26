@@ -19,19 +19,19 @@ Set `PORT` to use another local port. GitHub Pages publishes the committed stati
 
 `/popup.html` is a third take, also unlinked and noindex: a pop-up book with one game per spread, the real footage on a paper screen and characters cut out of the key art. Its code and art live in `popup/` (it borrows the painted worlds and sound from `cabinet/js/`); what stands on each page is listed in `popup/js/spreads.js`. `?no3d` gives a plain list.
 
-`/portfolio.html` is the fourth take, the one meant to replace the front page, still unlinked and noindex: a normal page whose games part is a row of arcade machines. Scrolling turns one machine into seven; pressing a machine opens its footage and details. After the games the same stage shows the companies as cartridges for a console, the skills as buttons of its controller, and the contact as the back of the machine (`portfolio/js/desk.js`). The page text is written by `node portfolio/build.mjs` from `data/portfolio.json` (run it after editing the data); the 3D part is `portfolio/js/show.js`, with props in `cabinet/js/props.js`. `?no3d` gives a plain list.
+`/` is the front page: a normal page whose games part is a row of arcade machines. Scrolling turns one machine into seven; pressing a machine opens its footage and details. After the games the same stage shows the companies as cartridges for a console, the skills as buttons of its controller, and the contact as the back of the machine (`portfolio/js/desk.js`). The page text (`index.html`) is written by `node portfolio/build.mjs`, also part of `npm run build`, from `data/portfolio.json` (run it after editing the data); the 3D part is `portfolio/js/show.js`, with props in `cabinet/js/props.js`. `?no3d` gives a plain list.
 
 ## Content and source
 
 - `data/portfolio.json` is the single source of truth for profile details, projects, release status, experience, tools, skills, education, languages, and the curated one-page résumé (`resume`).
-- `render-home.mjs` renders the homepage and the seven project case studies; `render-portfolio.mjs` holds shared helpers and the older layout kept as `classic.html`.
+- `render-home.mjs` renders `flat.html` (the front page before the 3D one, unlisted) and the seven project case studies; `render-portfolio.mjs` holds shared helpers and the older layout kept as `classic.html`.
 - `build.mjs` validates content and local media, generates both presentations, seven project URLs, and the sitemap.
-- `css/home.css` and `js/home.js` style and drive the homepage and project pages. `css/classic.css` and `js/experience.js` serve only the `classic.html` compatibility copy.
+- `css/home.css` and `js/home.js` style and drive `flat.html` and the project pages. `css/classic.css` and `js/experience.js` serve only the `classic.html` compatibility copy.
 - `templates/arcade.html`, `css/machine.css`, and `js/machine-ui.js` build the accessible HTML screen and physical control board.
 - `js/machine-scene.js` provides the procedural Three.js cabinet, room, rotation, projection, and rendering lifecycle. Vendor modules are pinned to r185.
 - `profile.resume` in `data/portfolio.json` is the Google Drive résumé URL used by every résumé button.
 - `tools/build_resume.py` optionally generates a local, text-selectable résumé using Python and ReportLab. It writes to `output/pdf/` and `assets/`; it does not modify the linked Google Drive document.
-- `index.html`, `arcade.html`, `projects/*/index.html`, `classic.html`, `preview.html`, and `sitemap.xml` are generated. Do not edit these outputs directly.
+- `index.html`, `flat.html`, `arcade.html`, `projects/*/index.html`, `classic.html`, `preview.html`, and `sitemap.xml` are generated. Do not edit these outputs directly.
 - `classic.html` preserves older normal-version links; `preview.html` preserves the arcade preview. Both use production canonical URLs and are excluded from indexing.
 - `bundle/`, `prerender.mjs`, `build-experiences.mjs`, and `js/arcade3d.js` are retained historical sources. The active build no longer imports them or parses the original design export.
 
@@ -45,7 +45,7 @@ Every page shares one palette: pure black (`#000000`), white text and primary ac
 
 Project footage supplies the rich color. Typography, fine borders, deliberate spacing, and readable 16px case-study copy establish the visual hierarchy. Mobile uses a visible native project selector and large primary actions. All seven cases have shareable static URLs, such as `/projects/the-amazing-saniboy/#work`. Reload, back/forward, keyboard selection, and copy links preserve the chosen project. Case content is rendered before JavaScript, and the no-script view exposes the remaining projects.
 
-The homepage lists the games in the order set in `render-home.mjs` (released work first): each game is a native `<details>` card with a white outline that expands to footage, contribution and links. The Amazing SaniBoy opens by default; `Expand all` opens the rest. `/#project-slug` and `/?project=project-slug#work` open that game's card. Project order in `data/portfolio.json` still sets the order on project pages and in the arcade, where Maleficus leads.
+`flat.html` lists the games in the order set in `render-home.mjs` (released work first): each game is a native `<details>` card with a white outline that expands to footage, contribution and links. The Amazing SaniBoy opens by default; `Expand all` opens the rest. `/#project-slug` and `/?project=project-slug#work` open that game's card. Project order in `data/portfolio.json` still sets the order on project pages and in the arcade, where Maleficus leads.
 
 The opening copy states the Unity role and nine shipped titles plainly. A separate SaniBoy release highlight surfaces its download/rating milestones beside Maleficus, and opens that case study. Mobile hypercasual work is explicit in StolenPad's experience; puzzle games are identified as a hiring interest rather than an unsupported project credit.
 

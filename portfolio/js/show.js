@@ -33,6 +33,7 @@ export async function start({ flat }) {
   const bySlug = slug => games.find(p => p.slug === slug), tidy = d => d.replace(' – ', ' to ').replace('Present', 'now'), jobs = data.experience.map(j => ({ ...j, years: tidy(j.dates), made: games.filter(p => p.studio === j.studio), score: SCORES[j.studio] || [] })), skills = data.resume.skills.map((k, i) => ({ ...SKILLS[i], label: k.label.replace(' & ', ' and '), text: k.text, made: SKILLS[i].made.map(bySlug) })), J = jobs.length;
   // the stops, in screens of scroll: the opening, seven games, four companies, the skills, the contact
   const D = [0, ...games.map((_, i) => FIRST + EACH * i)], JOB = N + 1; D.push(D[N] + 1.05); for (let i = 1; i < J; i++) D.push(D[D.length - 1] + EACH); D.push(D[D.length - 1] + .9); const SKILL = D.length - 1; D.push(D[SKILL] + 1.1); const LAST = D.length - 1;
+  [1, JOB, SKILL].forEach(i => { const b = document.createElement('b'); b.style.left = `${D[i] / D[LAST] * 100}%`; $('way').append(b); }); $('hint').onclick = () => { wake(); go(1); };
   show.style.setProperty('--screens', D[LAST] + 1); show.style.setProperty('--first', FIRST);
   let index = 0, reveal = 0, mode = 'page', clock = 0, blink = 0, pushed = false, chapter = 'hello', leaving = 0, toSkill = 0, toEnd = 0, job = 0, skill = 0; const playing = () => reveal > .9 && leaving < .1;
 
@@ -77,7 +78,7 @@ export async function start({ flat }) {
     leaving = part(s, N); toSkill = part(s, SKILL - 1); toEnd = part(s, SKILL); const j = clamp(Math.round((s - D[JOB]) / EACH), 0, J - 1);
     const now = toEnd > .5 ? 'end' : toSkill > .5 ? 'skills' : leaving > .5 ? 'jobs' : reveal > .5 ? 'games' : 'hello';
     if (i !== index) { index = i; clock = 0; words(); } if (now !== chapter || j !== job) { const moved = now !== chapter; chapter = now; job = j; stage.dataset.at = now; if (now === 'jobs' || now === 'skills') tell(); bar(); if (moved && now !== 'jobs' && now !== 'games') play('move'); }
-    const r = reveal, css = (n, v) => stage.style.setProperty(n, clamp(v, 0, 1).toFixed(3)), info = Math.min((leaving - .62) * 3.4, (.38 - toEnd) * 3.4, Math.abs(toSkill - .5) * 5 - .6); css('--hero', 1 - r * 3.2); css('--row', Math.min((r - .82) * 6, 1 - leaving * 3.6)); css('--info', info); css('--end', (toEnd - .62) * 3.2);
+    root.style.setProperty('--way', clamp(s / D[LAST], 0, 1).toFixed(4)); const r = reveal, css = (n, v) => stage.style.setProperty(n, clamp(v, 0, 1).toFixed(3)), info = Math.min((leaving - .62) * 3.4, (.38 - toEnd) * 3.4, Math.abs(toSkill - .5) * 5 - .6); css('--hero', 1 - r * 3.2); css('--row', Math.min((r - .82) * 6, 1 - leaving * 3.6)); css('--info', info); css('--end', (toEnd - .62) * 3.2);
     stage.classList.toggle('row', r > .86 && leaving < .25); stage.classList.toggle('hello', r < .3); stage.classList.toggle('moving', r >= .3 && r <= .86); root.classList.toggle('away', r > .3);
   }
   // the bar on top: one coin, always at the part you are in

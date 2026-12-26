@@ -11,11 +11,12 @@ for (const project of data.projects) {
 }
 if (data.projects.filter(p => p.status === 'released').length !== 2) throw new Error('Release count must match the two confirmed public releases.');
 const selected = 0;
-// index.html is the homepage. classic.html keeps the previous project-browser
+// index.html, the front page, is written by portfolio/build.mjs. flat.html keeps the
+// front page before it, without 3D. classic.html keeps the previous project-browser
 // layout as an unindexed compatibility copy (see robots.txt).
 const home = renderHome(data);
 const classic = renderClassic(data, selected);
-writeFileSync('index.html', home); writeFileSync('classic.html', classic);
+writeFileSync('flat.html', home); await import('./portfolio/build.mjs'); writeFileSync('classic.html', classic);
 for (const project of data.projects) {
   const directory = `projects/${project.slug}`; mkdirSync(directory, { recursive: true });
   writeFileSync(`${directory}/index.html`, renderProject(data, project.slug));
@@ -28,4 +29,4 @@ writeFileSync('arcade.html', arcade); writeFileSync('preview.html', arcade);
 const urls = ['/', '/arcade.html', ...data.projects.map(p => `/projects/${p.slug}/`)];
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(path => `  <url><loc>https://saifxss.github.io${path}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`Built normal homepage, 7 shareable case-study pages, and 3D arcade from one structured content source.`);
-console.log(`Homepage: ${(Buffer.byteLength(home) / 1024).toFixed(1)} KB. No frontend framework or 3D dependency on the homepage.`);
+console.log(`Flat page: ${(Buffer.byteLength(home) / 1024).toFixed(1)} KB. No frontend framework or 3D dependency on it.`);
