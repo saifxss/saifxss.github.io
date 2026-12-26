@@ -56,16 +56,19 @@ writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
 
   <section id="list"><div class="wrap"><h2>Games</h2>${games.map(entry).join('')}</div></section>
 
+  <div id="rest">
   <section id="experience"><div class="wrap"><h2>Experience</h2><ol class="jobs">${data.experience.map(job).join('')}</ol><p class="quiet earlier">${esc(data.earlierWork)}</p></div></section>
 
   <section id="skills"><div class="wrap"><h2>Skills</h2><dl>${data.resume.skills.map(s => `<div><dt>${esc(s.label.replace(' & ', ' and '))}</dt><dd>${esc(s.text)}</dd></div>`).join('')}</dl></div></section>
 
-  <section id="contact"><div class="wrap"><h2>Let's make a game.</h2>
+  <section id="contact"><div class="wrap"><div class="end"><h2>Let's make a game.</h2>
     <a class="mail" href="mailto:${esc(me.email)}">${esc(me.email)}</a>
     <p class="quiet">${esc(me.location)}. ${esc(plain(me.availability))}.</p>
     <div class="row">${cv()}<a class="btn" href="${esc(me.linkedin)}" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="${esc(me.github)}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="tel:${esc(me.phone.replaceAll(' ', ''))}">${esc(me.phone)}</a></div>
-    <p class="quiet">${esc(data.education[0].title)}, ${esc(data.education[0].institution)}. ${data.languages.map(l => `${esc(l.name)} (${esc(l.level.toLowerCase())})`).join(', ')}.</p>
+    <p class="quiet">${esc(data.education[0].title)}, ${esc(data.education[0].institution)}. ${data.languages.map(l => `${esc(l.name)} (${esc(l.level.toLowerCase())})`).join(', ')}.</p></div>
+    <div id="encore"></div>
   </div><a class="again" href="#work" aria-label="Back to the games"><img src="portfolio/row.webp" alt="" loading="lazy" width="2400" height="640"></a></section>
+  </div>
 </main>
 <script type="module" src="portfolio/js/page.js"></script>
 </body>

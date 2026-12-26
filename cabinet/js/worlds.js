@@ -68,20 +68,20 @@ export const WORLDS = {
     wall: g => { fade(g, '#d9f7ff', '#4db7e8', .7, 2.6); for (const [x, y, s] of [[-1.5, 2.1, 1.5], [.55, 2.3, 1.7], [-.45, 1.95, 1], [1.6, 1.9, 1.1]]) cloud(g, x, y, s); ridge(g, '#8fc9a8', 1.28, .14, 0, 2); ridge(g, '#5fae5c', 1.02, .12, 2, 3);
       for (const [x, y, s] of [[-1.75, .98, 1], [-1.35, 1.0, 1.25], [-.62, 1.0, 1.3], [-.42, .95, 1], [.42, .98, 1.25], [.64, 1.02, 1], [1.4, .98, 1.3], [1.72, 1, 1]]) tree(g, x, y - .1, s, '#2f7a35', '#46a043', '#7cc85a'); rect(g, '#a89d8c', -SIZE, .58, SIZE * 2, .3); for (let i = 0; i < 26; i++) rect(g, i % 2 ? '#8d8374' : '#b9ae9b', -2.04 + i * .157, .6 + (i % 3) * .08, .14, .07); rect(g, '#0f93b4', -SIZE, 0, SIZE * 2, .58); rect(g, '#d9ffff', -SIZE, .56, SIZE * 2, .03);
       poly(g, '#e9e2d2', [[1.5, 1.5], [1.56, 2.1], [1.68, 2.1], [1.74, 1.5], [1.74, 1.1], [1.5, 1.1]]); rect(g, '#d94a3a', 1.52, 1.65, .2, .14); poly(g, '#d94a3a', [[1.54, 2.1], [1.7, 2.1], [1.62, 2.28]]); },
-    props: () => [prop(P.standee('ship', .74), .6, -.02, .62, 'sail'), prop(P.palm(), -.56, 0, .52, 'sway', 1.25), prop(P.buoy(), -.8, .02, .98, 'bob', 1.2), prop(P.palm(), 1.52, 0, .5, 'sway', 1.35), prop(P.buoy(), -1.5, .02, .62, 'bob', 1.2)],
+    props: () => [prop(P.standee('ship', .98), .6, -.17, .62, 'sail'), prop(P.palm(), -.56, 0, .52, 'sway', 1.25), prop(P.buoy(), -.8, .02, .98, 'bob', 1.2), prop(P.palm(), 1.52, 0, .5, 'sway', 1.35), prop(P.buoy(), -1.5, .02, .62, 'bob', 1.2)],
   },
   'draft-fever-bowl': {
     light: ['#e9f1ff', '#3f8a3a', .95, '#ffffff', 1.7], back: '#0b1230', own: .3, mote: { mode: 2, n: 90, size: 9, a: '#e2521d', b: '#ffffff', square: 1 },
     floor: g => { for (let i = 0; i < 8; i++) rect(g, i % 2 ? '#3f9b3a' : '#358a32', -2.04 + i * .51, -1, .51, 5); for (let i = 0; i < 2600; i++) rect(g, rnd() > .5 ? 'rgba(20,70,20,.35)' : 'rgba(150,220,110,.25)', rnd(2.04, -2.04), rnd(3.28, -.8), .008, .045); for (let i = 0; i < 4; i++) rect(g, '#f7fbf4', -1.555 + i * 1.02, -1, .05, 5); for (let i = 0; i < 20; i++) for (const y of [.62, 1.45]) rect(g, '#f7fbf4', -2.04 + i * .204, y, .024, .12); [['4', '0'], ['5', '0'], ['4', '0']].forEach(([a, b], i) => { const x = -.51 + (i - 0) * 1.02; words(g, a, x - .13, 1.05, .17, '#f7fbf4', 1.7); words(g, b, x + .13, 1.05, .17, '#f7fbf4', 1.7); }); },
     wall: g => { fade(g, '#1b2a63', '#070b22', .6, 2.8); for (let r = 0; r < 26; r++) for (let i = 0; i < 92; i++) { const y = .72 + r * .055, c = ['#e2521d', '#f4f6ff', '#1c3fd6', '#8fa3e8', '#28386f', '#1c2750', '#c43f33'][rnd(7) | 0]; g.globalAlpha = .95 - r * .022; disc(g, c, -2.04 + i * .0443 + (r % 2) * .02, y, .018, .022); } g.globalAlpha = 1; rect(g, '#1c3fd6', -SIZE, .42, SIZE * 2, .3); rect(g, '#f4f6ff', -SIZE, .7, SIZE * 2, .025); for (const x of [-1.02, 0, 1.02, 2.04, -2.04]) words(g, 'DRAFT FEVER BOWL', x + .51, .56, .068, '#ffffff', 1, true); rect(g, '#2c7a2b', -SIZE, 0, SIZE * 2, .42);
       for (const x of [-1.53, -.51, .51, 1.53]) { rect(g, '#1a2348', x - .22, 2.2, .44, .2); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { glow(g, 'rgba(220,235,255,.8)', x - .16 + i * .107, 2.25 + j * .1, .12); disc(g, '#ffffff', x - .16 + i * .107, 2.25 + j * .1, .038); } glow(g, 'rgba(200,220,255,.4)', x, 2.3, .8); } },
-    props: () => [prop(P.football(), 0, TOP + .14, .02, 'spin', 1.1), prop(P.football(), 0, 1.95, .75, 'throw'), prop(P.standee('qb', .66), .6, 0, .52), prop(P.goalpost(), -.52, 0, .3), prop(P.standee('runner', .95), -1.5, 0, .5), prop(P.goalpost(), 1.52, 0, .3)],
+    props: () => [prop(P.football(), 0, TOP + .14, .02, 'spin', 1.1), prop(P.football(), 0, 1.95, .75, 'throw'), prop(P.standee('qb', .74), .6, 0, .52), prop(P.goalpost(), -.52, 0, .3), prop(P.standee('runner', .95), -1.5, 0, .5), prop(P.goalpost(), 1.52, 0, .3)],
   },
   'the-plooshies': {
     light: ['#fff0e6', '#8a7aa0', 1.1, '#ffe2bd', 1.55], back: '#a9d9f0', mote: { mode: 2, n: 46, size: 11, a: '#ffb0c0', b: '#ff8d6a' },
     floor: g => { fillAll(g, '#5a5068'); for (let i = 0; i < 900; i++) rect(g, `rgba(${rnd() > .5 ? '255,255,255' : '20,10,30'},.06)`, rnd(2, -2), rnd(3.2, .4), .02, .02); rect(g, '#efc0a0', -3, -1, 6, 1.5); for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) rect(g, ['#f3cbb0', '#ebb898', '#f7d4bc'][(i + j * 2) % 3], -2.04 + i * .51 + (j % 2) * .2, -.8 + j * .32, .49, .3); rect(g, '#e27a4c', -3, .48, 6, .07); words(g, 'BUS STOP', 0, .98, .24, '#ffb02e', 1.7); for (let i = 0; i < 4; i++) rect(g, '#ffb02e', -1.85 + i * 1.02, 1.5, .62, .075); for (let i = 0; i < 6; i++) rect(g, '#ffb02e', 1.12, .68 + i * .15, .8, .07); },
     wall: g => { fade(g, '#e9f8ff', '#69bdea', .9, 2.7); for (const [x, y, s] of [[-1.4, 2.25, 1.6], [.4, 2.1, 1.4], [1.6, 2.35, 1.2]]) cloud(g, x, y, s); ridge(g, '#a88ac8', 1.45, .16, 2, 2); ridge(g, '#8fcf6a', 1.0, .1, 0, 2); ridge(g, '#6fb84f', .76, .05, 3, 3); for (const [x, s] of [[-1.7, 1.5], [-1.36, 1.8], [-.45, 1.9], [.45, 1.6], [1.38, 1.8], [1.72, 1.4]]) tree(g, x, .66, s, '#d9607a', '#f08aa0', '#ffb9c4'); for (let i = 0; i < 60; i++) disc(g, ['#ff8d6a', '#ffd6de', '#ffffff'][i % 3], rnd(2, -2), rnd(.72, .2), .018); rect(g, '#efc0a0', -SIZE, 0, SIZE * 2, .12); },
-    props: () => [prop(P.ears('#d4552c', '#fff0dd'), 0, TOP + .01, .06, 'sway', 1.2), prop(P.standee('panda', .5), .55, 0, .62, 'nod'), prop(P.busSign(), -.53, 0, .42), prop(P.hydrant(), -.78, 0, .86, 'stand', 1.1), prop(P.trafficLight(), 1.52, 0, .42, 'stand', 1.15), prop(P.trafficLight(), -1.53, 0, .4, 'stand', 1.15)],
+    props: () => [prop(P.ears('#d4552c', '#fff0dd'), 0, TOP + .01, .06, 'sway', 1.2), prop(P.standee('panda', .66), .55, 0, .62, 'nod'), prop(P.busSign(), -.53, 0, .42), prop(P.hydrant(), -.78, 0, .86, 'stand', 1.1), prop(P.trafficLight(), 1.52, 0, .42, 'stand', 1.15), prop(P.trafficLight(), -1.53, 0, .4, 'stand', 1.15)],
   },
   'shells-and-tails': {
     light: ['#5a7fb8', '#3a2412', .62, '#ffb77a', .55], back: '#060d18', own: .8, mote: { mode: 3, n: 80, size: 13, a: '#ffe07a', b: '#9dff8a', add: 1 },
@@ -158,9 +158,16 @@ export function buildWorlds(scene, hall, studio) {
   if (studio) { face('A', HOME, 0); face('B', HOME, 0); }
   return {
     make, all: ORDER.filter(s => s !== HOME), pictures: slug => [made[slug].floor, made[slug].wall], get now() { return now; },
+    // the prop under the pointer, and a push for it
+    under(ray) {
+      const m = made[now]; if (!m) return null; let best = null;
+      for (const p of m.props) { if (!p.o.visible || p.s < 1 || p.o.userData.flame) continue; const h = ray.intersectObject(p.o, true).find(h => { const c = p.o.userData.standee && h.uv && h.object.material.map?.image; return !c || (c.getContext && c.getContext('2d').getImageData(Math.min(c.width - 1, h.uv.x * c.width | 0), Math.min(c.height - 1, (1 - h.uv.y) * c.height | 0), 1, 1).data[3] > 90); }); if (h && (!best || h.distance < best.distance)) best = { p, distance: h.distance }; }
+      return best;
+    },
+    push(p, force = 1) { if (p.kick > .2) return false; p.kick = .75; p.force = force; return true; },
     // ask for a world. While a wave is running the newest wish waits for it.
     go(slug, x, instant) { if (slug === now && Math.abs(x - nowX) < .01) { want = null; return false; } if (age < .55 && !instant) { want = [slug, x]; return false; } want = null; turn(slug, x, instant); return true; },
-    step(dt, t, near, px) {
+    step(dt, t, near, px, narrow) {
       wave.time.value = t; age += dt; if (want && age >= .55) { const w = want; want = null; turn(...w); } if (age < 3) wave.reach.value = age * 1.1 + age * age * 3.6; else wave.reach.value = 9;
       const w = WORLDS[now] || HALL, k = 1 - Math.exp(-dt * 4.5), L = w.light; light.sky.lerp(col.set(L[0]), k); light.ground.lerp(col.set(L[1]), k); light.hemi += (L[2] - light.hemi) * k; light.sun.lerp(col.set(L[3]), k); light.key += (L[4] - light.key) * k; light.back.lerp(col.set(w.back), k);
       hall.warm.color.copy(light.sky); hall.warm.groundColor.copy(light.ground); hall.warm.intensity = light.hemi; hall.key.color.copy(light.sun); hall.key.intensity = light.key; scene.background.copy(light.back);
@@ -175,17 +182,18 @@ export function buildWorlds(scene, hall, studio) {
           const o = p.o, wait = .12 + i * .07; if (m.out) p.s = Math.max(0, p.s - dt * 4); else if (m.t > wait) p.s = Math.min(1, p.s + dt * 1.7);
           const hide = near && p.z > .3 ? 0 : 1; p.h = (p.h ?? 1) + (hide - (p.h ?? 1)) * Math.min(1, dt * 9); o.visible = p.s > .001 && p.h > .02; if (!o.visible) return; any = true;
           // out of the glass and over to its place
-          const e = 1 - (1 - p.s) ** 3, arc = m.out ? 0 : Math.sin(e * Math.PI) * .32, q = m.out ? 1 : e, size = (m.out ? p.s : back(p.s)) * p.k * p.h, a = t + p.ph; let x = p.x * q, y = 1.22 + (p.y - 1.22) * q + arc, z = .3 + (p.z - .3) * q + arc * .5, sx = 1, sy = 1;
+          const e = 1 - (1 - p.s) ** 3, arc = m.out ? 0 : Math.sin(e * Math.PI) * .32, q = m.out ? 1 : e, size = (m.out ? p.s : back(p.s)) * p.k * p.h * (narrow && o.userData.w ? o.userData.fit = Math.min(.76, .44 / o.userData.w) : 1), a = t + p.ph; const fits = narrow && Math.abs(p.x) < .95 && o.userData.w; let x = q * (fits ? Math.sign(p.x) * Math.max(0, .37 - fits * o.userData.fit / 2) : p.x), y = 1.22 + (p.y - 1.22) * q + arc, z = .3 + (p.z - .3) * q + arc * .5, sx = 1, sy = 1; if (fits && p.y < 0) y -= p.y * .6;
           o.rotation.set(0, 0, 0);
           if (p.move === 'hop') { const h = Math.abs(Math.sin(a * 2.6)); y += h * .09; sy = .9 + h * .16; sx = 1.06 - h * .09; o.rotation.y = Math.sin(a * .8) * .35; o.rotation.z = Math.sin(a * 2.6) * .07; }
           else if (p.move === 'nod') { const h = Math.abs(Math.sin(a * 1.7)); y += h * .03; o.rotation.z = Math.sin(a * 1.7) * .045; }
           else if (p.move === 'float') { y += Math.sin(a * 1.3) * .06; o.rotation.set(Math.sin(a * .9) * .2, Math.sin(a * .7) * .5, Math.sin(a) * .15); }
           else if (p.move === 'sway') { o.rotation.z = Math.sin(a * 1.7) * .05; }
           else if (p.move === 'bob') { y += Math.sin(a * 1.9) * .02; o.rotation.set(Math.sin(a * 1.5) * .14, 0, Math.cos(a * 1.8) * .16); }
-          else if (p.move === 'sail') { x += Math.sin(a * .35) * .22; z += Math.cos(a * .35) * .06; y += Math.sin(a * 1.7) * .02 - .02; o.rotation.set(Math.sin(a * 1.4) * .07, Math.cos(a * .35) > 0 ? .25 : .25, Math.cos(a * 1.7) * .08); }
+          else if (p.move === 'sail') { x += Math.sin(a * .35) * (narrow ? .03 : .16); z += Math.cos(a * .35) * .06; y += Math.sin(a * 1.7) * .02 - .02; o.rotation.set(Math.sin(a * 1.4) * .07, Math.cos(a * .35) > 0 ? .25 : .25, Math.cos(a * 1.7) * .08); }
           else if (p.move === 'spin') { o.rotation.set(.15, a * 1.1, .2); }
           else if (p.move === 'throw') { const r = (a * .32) % 1; x = -2.6 + r * 5.2; y = 1.7 + Math.sin(r * Math.PI) * .42; o.rotation.set(a * 9, 0, .5 - r); }
           else if (p.move === 'fire') { const f = o.userData.flame, s = o.userData.s; f.scale.set(s * (.55 + .06 * Math.sin(a * 9)), s * (1 + .16 * Math.sin(a * 11) + .1 * Math.sin(a * 17)), 1); }
+          if (p.kick > 0) { const u = 1 - p.kick / .75, f = p.force; y += Math.abs(Math.sin(u * TAU)) * (1 - u) * .24 * f; o.rotation.z += Math.sin(u * 15) * (1 - u) * .3 * f; if (!o.userData.standee) o.rotation.y += (1 - (1 - u) ** 3) * TAU * (f > .7 ? 1 : 0); p.kick -= dt; if (p.move === 'stand') moving = true; }
           o.position.set(x, y, z); o.scale.set(size * sx, size * sy, size * sx); if (p.move === 'stand' && p.s < 1) moving = true;
         });
         if (m.out && !any) { m.root.visible = false; live.delete(m); }

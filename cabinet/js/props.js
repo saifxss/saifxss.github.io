@@ -92,7 +92,7 @@ export function lantern() { const g = new THREE.Group(), iron = mat.matte('#2b20
 export function standee(name, height) {
   const g = new THREE.Group(); g.userData.standee = true;
   loadImage(`popup/art/${name}.webp`).then(image => {
-    if (!image) return; const map = canvasTexture(image.width, image.height, c => c.drawImage(image, 0, 0)), h = height, w = h * image.width / image.height, geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0); map.anisotropy = 8;
+    if (!image) return; const map = canvasTexture(image.width, image.height, c => c.drawImage(image, 0, 0)), h = height, w = h * image.width / image.height, geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0); g.userData.w = w; map.anisotropy = 8;
     const front = new THREE.MeshStandardMaterial({ map, alphaTest: .5, roughness: .5, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .22 }), card = new THREE.MeshStandardMaterial({ alphaMap: null, map, alphaTest: .5, color: '#7d6a55', emissive: '#4a3d30', side: THREE.DoubleSide, roughness: .9 });
     for (let i = 1; i <= 4; i++) add(g, geo, card, 0, 0, -i * .0042).castShadow = i === 4; add(g, geo, front); add(g, plate(w * .5, .02, .12, .006, .004), mat.matte('#3a2f28'), 0, .01, -.05); g.userData.ready?.();
   });
