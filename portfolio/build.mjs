@@ -29,7 +29,7 @@ writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
 <a class="skip" href="#experience">Skip to experience</a>
 <header id="top">
   <a class="mark" href="#home">${esc(me.name)}</a>
-  <nav aria-label="Sections"><a href="#work">Games</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+  <nav aria-label="Sections"><i id="coin" aria-hidden="true"></i><a href="#work">Games</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
   <div class="tools"><button type="button" id="sound" aria-pressed="false" hidden>Sound off</button>${cv(' small')}</div>
 </header>
 <main>
@@ -47,6 +47,9 @@ writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
         <div class="row"><button type="button" class="btn full" id="open">See full details</button><a class="btn" id="link" target="_blank" rel="noopener" hidden></a></div>
         <ul id="names">${games.map((p, i) => `<li><button type="button" data-go="${i}"><span>${esc(p.title.replace('The Amazing ', '').replace(' Idle', ''))}</span></button></li>`).join('')}</ul>
       </section>
+      <div id="info"><div id="info-text" role="region" aria-live="polite"><p id="info-state"></p><h2 id="info-title"></h2><div id="info-body"></div><button type="button" class="btn" id="more" aria-expanded="false">What I did there</button><div id="info-made"></div></div><ul id="tabs"></ul></div>
+      <div id="end"><h2>Let's make a game.</h2><a class="mail" href="mailto:${esc(me.email)}">${esc(me.email)}</a><p class="quiet">${esc(me.location)}. ${esc(plain(me.availability))}.</p>
+        <p class="hint">Or press a plate on the back of the machine.</p><div class="row" id="ways">${cv()}<a class="btn" href="${esc(me.linkedin)}" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="${esc(me.github)}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="tel:${esc(me.phone.replaceAll(' ', ''))}">${esc(me.phone)}</a></div></div>
       <button type="button" id="prev" class="side" aria-label="Previous game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
       <button type="button" id="next" class="side" aria-label="Next game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
       <article id="card" aria-labelledby="card-title"><h2 id="card-title"></h2><div id="card-body" tabindex="0" role="region" aria-label="About this game"></div></article>
@@ -66,7 +69,6 @@ writeFileSync(new URL('../portfolio.html', import.meta.url), `<!DOCTYPE html>
     <p class="quiet">${esc(me.location)}. ${esc(plain(me.availability))}.</p>
     <div class="row">${cv()}<a class="btn" href="${esc(me.linkedin)}" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="${esc(me.github)}" target="_blank" rel="noopener">GitHub</a><a class="btn" href="tel:${esc(me.phone.replaceAll(' ', ''))}">${esc(me.phone)}</a></div>
     <p class="quiet">${esc(data.education[0].title)}, ${esc(data.education[0].institution)}. ${data.languages.map(l => `${esc(l.name)} (${esc(l.level.toLowerCase())})`).join(', ')}.</p></div>
-    <div id="encore"></div>
   </div><a class="again" href="#work" aria-label="Back to the games"><img src="portfolio/row.webp" alt="" loading="lazy" width="2400" height="640"></a></section>
   </div>
 </main>

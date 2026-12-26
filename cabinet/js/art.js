@@ -34,7 +34,13 @@ function stripes(g, x, y, w, h, colors, lean) {
   const step = w / colors.length;
   colors.forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + i * step, y + h); g.lineTo(x + i * step + lean, y); g.lineTo(x + (i + 1) * step + lean + 1, y); g.lineTo(x + (i + 1) * step + 1, y + h); g.fill(); });
 }
+// his own machine stays quiet: black paint, two thin gold lines, his initials
+function homeSide(g, w, h, skin) {
+  g.fillStyle = skin.body; g.fillRect(0, 0, w, h); g.strokeStyle = skin.trim; for (const [x, t] of [[0, 16], [44, 5]]) { g.lineWidth = t; g.beginPath(); g.moveTo(-60, h * .98 + x); g.lineTo(w + 60, h * .72 + x); g.stroke(); }
+  lettering(g, 'SC', w * .47, h * .56, 250, skin.ink, '#0a0a0d', w * .72);
+}
 function sideArt(g, w, h, skin, image) {
+  if (!image && skin === SKINS[HOME]) return homeSide(g, w, h, skin);
   g.fillStyle = skin.body; g.fillRect(0, 0, w, h);
   // two racing stripes run the full height and frame the picture
   stripes(g, -330, 0, 150, h, [skin.trim, skin.ink, skin.pop], 700);
@@ -54,8 +60,9 @@ function sideArt(g, w, h, skin, image) {
 function marqueeArt(g, w, h, skin, image, slug) {
   g.fillStyle = skin.dark; g.fillRect(0, 0, w, h);
   if (image) cover(g, image, 0, 0, w, h);
+  else if (slug === HOME) { g.fillStyle = skin.trim; g.fillRect(0, h - 30, w, 12); }
   else stripes(g, -260, 0, w + 260, h, [skin.trim, skin.body, skin.pop, skin.ink, skin.body, skin.trim, skin.pop, skin.body], 260);
-  if (slug === HOME) lettering(g, 'Saif Chamakhi', w / 2, h * .5, 122, '#fffaf0', '#3a0a14', w * .9);
+  if (slug === HOME) lettering(g, 'Saif Chamakhi', w / 2, h * .5, 122, '#fffaf0', '#0d0d11', w * .86);
   else if (LETTERED[slug]) {
     const right = slug === 'shells-and-tails', bottom = h * (right ? .3 : .8);
     lettering(g, LETTERED[slug], w / 2, bottom, 88, slug === 'tikto-king' ? '#ffffff' : '#ffd76a', slug === 'tikto-king' ? '#7a2f58' : '#24071f', w * .84);
@@ -65,7 +72,7 @@ function marqueeArt(g, w, h, skin, image, slug) {
 }
 function deckArt(g, w, h, skin) {
   g.fillStyle = skin.dark; g.fillRect(0, 0, w, h);
-  stripes(g, w * .30, 0, 130, h, [skin.trim, skin.ink, skin.pop], 170);
+  stripes(g, w * .30, 0, skin === SKINS[HOME] ? 60 : 130, h, skin === SKINS[HOME] ? [skin.trim, skin.dark, skin.trim] : [skin.trim, skin.ink, skin.pop], 170);
   const sx = w * (.5 - .19 / .67), sy = h * .5;
   g.strokeStyle = skin.trim; g.lineWidth = 9; g.beginPath(); g.arc(sx, sy, 118, 0, 7); g.stroke();
   g.fillStyle = skin.ink;
@@ -78,7 +85,7 @@ function deckArt(g, w, h, skin) {
   ring(.115, .018, 74, 'A'); ring(.235, .018, 62, 'B');
 }
 function kickArt(g, w, h, skin) {
-  g.fillStyle = skin.dark; g.fillRect(0, 0, w, h);
+  g.fillStyle = skin.dark; g.fillRect(0, 0, w, h); if (skin === SKINS[HOME]) { g.strokeStyle = skin.trim; for (const [y, t] of [[0, 14], [34, 4]]) { g.lineWidth = t; g.beginPath(); g.moveTo(-20, h * .93 + y); g.lineTo(w / 2, h * .66 + y); g.lineTo(w + 20, h * .93 + y); g.stroke(); } return; }
   [skin.trim, skin.ink, skin.pop].forEach((c, i) => {
     g.strokeStyle = c; g.lineWidth = 34; g.beginPath(); g.moveTo(-20, h * .98 - i * 48); g.lineTo(w / 2, h * .52 - i * 48); g.lineTo(w + 20, h * .98 - i * 48); g.stroke();
   });

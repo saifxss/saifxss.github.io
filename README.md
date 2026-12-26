@@ -19,7 +19,7 @@ Set `PORT` to use another local port. GitHub Pages publishes the committed stati
 
 `/popup.html` is a third take, also unlinked and noindex: a pop-up book with one game per spread, the real footage on a paper screen and characters cut out of the key art. Its code and art live in `popup/` (it borrows the painted worlds and sound from `cabinet/js/`); what stands on each page is listed in `popup/js/spreads.js`. `?no3d` gives a plain list.
 
-`/portfolio.html` is the fourth take, the one meant to replace the front page, still unlinked and noindex: a normal page whose games part is a row of arcade machines. Scrolling turns one machine into seven; pressing a machine opens its footage and details. The page text is written by `node portfolio/build.mjs` from `data/portfolio.json` (run it after editing the data); the 3D part is `portfolio/js/show.js`, with props in `cabinet/js/props.js`. `?no3d` gives a plain list.
+`/portfolio.html` is the fourth take, the one meant to replace the front page, still unlinked and noindex: a normal page whose games part is a row of arcade machines. Scrolling turns one machine into seven; pressing a machine opens its footage and details. After the games the same stage shows the companies as cartridges for a console, the skills as buttons of its controller, and the contact as the back of the machine (`portfolio/js/desk.js`). The page text is written by `node portfolio/build.mjs` from `data/portfolio.json` (run it after editing the data); the 3D part is `portfolio/js/show.js`, with props in `cabinet/js/props.js`. `?no3d` gives a plain list.
 
 ## Content and source
 

@@ -2,7 +2,7 @@
 // body: painted wood, trim: edge moulding, pop: buttons and stripes, dark: kick panel and story screen.
 export const HOME = 'career';
 export const SKINS = {
-  career:                { body: '#ee4b2b', trim: '#ffc83d', pop: '#0f7fc4', dark: '#7c1622', ink: '#fff6e0' },
+  career:                { body: '#1a1a20', trim: '#ffb52e', pop: '#ffb52e', dark: '#0d0d11', ink: '#efe8da' },
   'the-amazing-saniboy': { body: '#1b93e6', trim: '#e3222b', pop: '#ffd233', dark: '#0b2f63', ink: '#ffffff' },
   maleficus:             { body: '#5b2380', trim: '#ff8a1f', pop: '#ffb52e', dark: '#2a0d42', ink: '#ffeccc' },
   'alberts-ark-idle':    { body: '#38aee0', trim: '#f29a26', pop: '#b81f45', dark: '#0b4767', ink: '#fff7e2' },
