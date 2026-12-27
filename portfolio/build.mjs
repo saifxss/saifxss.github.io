@@ -25,6 +25,7 @@ writeFileSync(new URL('../index.html', import.meta.url), `<!DOCTYPE html>
   <title>${esc(me.name)}, ${esc(me.title)}</title>
   <meta name="description" content="${esc(me.name)}, Unity developer with ${me.shippedTitles}+ shipped titles. Scroll, and one arcade machine turns into all his games.">
   <meta name="author" content="${esc(me.name)}">
+  <meta name="google-site-verification" content="x72prSxizeCiEyE0u7u_bJRKWVAlyxN2XxQB4KYIBbM">
   <link rel="canonical" href="https://saifxss.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${esc(me.name)}, ${esc(me.title)}">
