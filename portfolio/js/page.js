@@ -1,6 +1,7 @@
 // The page is complete without this file: text, list of games, links. This brings the machines to life.
 const root = document.documentElement, list = on => { root.classList.toggle('list', on); };
-let gl = false; try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch {}
+// No machines without a real graphics card: drawing them on the processor is too slow, and it stops Google from reading the page
+let gl = false; try { const g = document.createElement('canvas').getContext('webgl2'), info = g.getExtension('WEBGL_debug_renderer_info'); gl = !/swiftshader|llvmpipe|softpipe|basic render/i.test(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch {}
 // Older links to this address: /?project=name#work and /#stack
 const query = new URLSearchParams(location.search), game = query.get('project'), old = game && document.getElementById(`list-${game}`) ? `#${game}` : location.hash === '#stack' ? '#skills' : '';
 if (old) { query.delete('project'); history.replaceState(null, '', `${location.pathname}${query.size ? `?${query}` : ''}${old}`); }
