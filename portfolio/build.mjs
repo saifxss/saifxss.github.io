@@ -1,14 +1,19 @@
 // Writes index.html, the front page, from data/portfolio.json, so the page always says the same as the rest of the site.
 // Run: node portfolio/build.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const data = JSON.parse(readFileSync(new URL('../data/portfolio.json', import.meta.url))), { profile: me } = data;
 const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), list = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 const plain = s => s.replaceAll(' · ', ', '), dates = d => d.replace(' – ', ' to ').replace('Present', 'now');
 const ORDER = ['the-amazing-saniboy', 'maleficus', 'tikto-king', 'alberts-ark-idle', 'draft-fever-bowl', 'the-plooshies', 'shells-and-tails'], games = ORDER.map(s => data.projects.find(p => p.slug === s));
-const thumb = p => p.vid ? p.poster : `cabinet/art/${p.slug}-screen.webp`;
-const media = p => p.vid ? `<video src="${p.media}" poster="${p.poster}" controls muted loop playsinline preload="none"></video>` : `<img src="${thumb(p)}" alt="${esc(p.title)}" loading="lazy">`;
+const thumb = p => p.vid ? p.poster.replace('.jpg', '.webp') : `cabinet/art/${p.slug}-screen.webp`;
+const media = p => p.vid ? `<video src="${p.media}" poster="${thumb(p)}" controls muted loop playsinline preload="none"></video>` : `<img src="${thumb(p)}" alt="${esc(p.title)}" loading="lazy">`;
 const entry = p => `<details class="entry" id="list-${p.slug}"><summary><img src="${thumb(p)}" alt="" loading="lazy"><h3>${esc(p.title)}</h3><p>${esc(plain(p.statusLabel))}, ${esc(p.year)}</p></summary><div class="entry-body"><div>${media(p)}</div><div><p class="lead">${esc(p.summary)}</p><p class="quiet">${esc(plain(p.role))}${p.studio ? `, ${esc(p.studio)}` : ''}. ${esc(p.tech.join(', '))}.</p><h4>The problem</h4><p>${esc(p.challenge)}</p><h4>What I did</h4>${list(p.approach)}<h4>The result</h4><p>${esc(p.outcome)}</p>${p.link ? `<p><a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkLabel)}</a></p>` : ''}</div></div></details>`;
 const job = j => { const mine = games.filter(p => p.studio === j.studio); return `<li><div class="who"><h3>${esc(j.studio)}</h3><p>${esc(j.role)}</p><p>${esc(dates(j.dates))}</p></div><div class="what">${list(j.bullets)}${mine.length ? `<div class="made">${mine.map(p => `<a href="#${p.slug}" data-to="${p.slug}"><img src="${thumb(p)}" alt="" loading="lazy" width="160" height="100"><span>${esc(p.title)}</span></a>`).join('')}</div>` : ''}</div></li>`; };
+// a new version gets a new address, so nobody sees a new page with an old style
+const fresh = f => `${f}?v=${createHash('sha256').update(readFileSync(new URL(`../${f}`, import.meta.url))).digest('hex').slice(0, 8)}`;
+// every script the page needs, so the browser fetches them side by side
+const modules = ['vendor/three.core.min.js', 'vendor/three.module.min.js', ...['art', 'hall', 'machine', 'props', 'screen', 'skins', 'worlds'].map(n => `cabinet/js/${n}.js`), ...readdirSync(new URL('./js/', import.meta.url)).filter(n => n !== 'page.js').map(n => `portfolio/js/${n}`)];
 const cv = (c = '') => `<a class="btn full${c}" href="${esc(me.resume)}" target="_blank" rel="noopener">Download CV</a>`, mail = `<a class="btn" href="mailto:${esc(me.email)}">Email me</a>`;
 
 writeFileSync(new URL('../index.html', import.meta.url), `<!DOCTYPE html>
@@ -32,9 +37,15 @@ writeFileSync(new URL('../index.html', import.meta.url), `<!DOCTYPE html>
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.ico">
   <link rel="preload" href="portfolio/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="portfolio/style.css">
+  <link rel="stylesheet" href="${fresh('portfolio/style.css')}">
+  ${modules.map(m => `<link rel="modulepreload" href="${m}">`).join('\n  ')}
+  <style>html,body{background:#000}#load{display:none}.loading #load{display:grid}.loading{overflow:hidden}</style>
+  <script>if(!/[?&]no3d/.test(location.search)){var r=document.documentElement;r.classList.add('loading');setTimeout(function(){r.classList.add('slow')},9000)}</script>
 </head>
 <body>
+<div id="load"><div role="progressbar" aria-label="Loading the games" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <p>Loading the games</p><div class="machines" aria-hidden="true">${games.map(() => '<svg viewBox="0 0 30 60"><path d="M4 1h22v9H4zM5 12h20v15H5zM3 29h24l2 6H1zM5 37h20v22H5z"/><path class="glass" d="M8 14h14v11H8zM12 43h6v8h-6z"/></svg>').join('')}</div><i></i><b id="load-n">0%</b></div>
+  <a href="?no3d">Slow connection? Open the simple page</a></div>
 <a class="skip" href="#experience">Skip to experience</a>
 <header id="top">
   <div id="way" aria-hidden="true"><i></i></div>
@@ -83,7 +94,7 @@ writeFileSync(new URL('../index.html', import.meta.url), `<!DOCTYPE html>
   </div><a class="again" href="#work" aria-label="Back to the games"><img src="portfolio/row.webp" alt="" loading="lazy" width="2400" height="640"></a></section>
   </div>
 </main>
-<script type="module" src="portfolio/js/page.js"></script>
+<script type="module" src="${fresh('portfolio/js/page.js')}" onerror="document.documentElement.classList.remove('loading')"></script>
 </body>
 </html>
 `);

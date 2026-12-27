@@ -63,6 +63,13 @@ h1, h2, h3, h4 { font-weight: 700; letter-spacing: -.025em; line-height: 1.05; t
 /* the bar on top: the coin rolls to where you are */
 #top nav { position: relative; } #top nav a[aria-current] { font-weight: 700; } #coin { display: none; } .live #coin { display: block; position: absolute; left: 0; bottom: -13px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--gold) 0 34%, #a86a08 36% 44%, var(--gold) 46% 82%, #a86a08 84%); box-shadow: inset -2px -2px 3px rgba(90,50,0,.6), inset 1px 1px 2px #fff1c4; transition: transform .55s cubic-bezier(.3,.9,.3,1), opacity .3s; } #coin::after { content: ""; position: absolute; left: 8px; top: 4px; width: 2px; height: 10px; background: #5a3600; }
 
+/* loading: seven small machines light up as the seven games arrive */
+#load { position: fixed; inset: 0; z-index: 50; background: #000; place-content: center; justify-items: center; text-align: center; padding: 24px; animation: none; }
+#load p { font-size: clamp(22px, 5vw, 30px); font-weight: 650; letter-spacing: -.02em; } .machines { display: flex; justify-content: center; gap: clamp(6px, 1.6vw, 14px); margin: 28px 0 20px; }
+#load svg { width: clamp(30px, 8.4vw, 46px); fill: #2b2b33; transition: fill .3s; } #load svg.on { fill: var(--gold); } #load .glass { fill: #000; } #load svg:not(.on) { animation: wait 1.4s ease-in-out infinite; } #load svg:nth-child(3n+2) { animation-delay: .2s; } #load svg:nth-child(3n) { animation-delay: .4s; } @keyframes wait { 50% { opacity: .55; } }
+#load i { display: block; height: 5px; background: var(--gold); transform-origin: 0 0; transform: scaleX(var(--load, 0)); transition: transform .35s ease-out; } #load b { display: block; margin-top: 14px; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#load a { margin-top: 30px; opacity: 0; visibility: hidden; font-size: 17px; } .slow #load a { opacity: 1; visibility: visible; }
+
 /* how far you are: a line on the very top, with a mark where each part starts */
 #way { position: absolute; inset: 0 0 auto; height: 5px; background: rgba(255,255,255,.2); } #way i { display: block; height: 100%; background: var(--gold); transform-origin: 0 0; transform: scaleX(var(--way, 0)); } #way b { position: absolute; top: 0; width: 4px; height: 100%; background: #000; }
 /* the sign to scroll, only on the first screen */
