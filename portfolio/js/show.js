@@ -131,7 +131,7 @@ export async function start({ flat, load = () => {} }) {
   // ---------- the room ----------
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.04; renderer.debug.checkShaderErrors = false; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 30), hall = buildHall(scene, renderer, true), worlds = buildWorlds(scene, hall, true), row = [], ray = new THREE.Raycaster(), nd = new THREE.Vector2(), V = new THREE.Vector3(); let hello = null, rear = null, desk = null;
-  const cam = { yaw: -.5, pitch: .02, y: 1, z: 0, d: 7, cx: 0, cy: 0 }, views = {}, goal = { ...cam }, look = { x: 0, y: 0 }, tilt = { x: 0, y: 0 }; let pos = 0, speed = 0, ppm = 200, ratio = Math.min(devicePixelRatio || 1, touchy ? 1.75 : 2), last = 0, slow = 0, dirty = true, raf = 0, turn = 0, tick = 0, drag = null, ready = false;
+  const cam = { yaw: -.5, pitch: .02, y: 1, z: 0, d: 7, cx: 0, cy: 0 }, views = {}, goal = { ...cam }, look = { x: 0, y: 0 }, tilt = { x: 0, y: 0 }; let pos = 0, speed = 0, ppm = 200, ratio = Math.min(devicePixelRatio || 1, touchy ? 2.5 : 2), last = 0, slow = 0, dirty = true, raf = 0, turn = 0, tick = 0, drag = null, ready = false;
 
   // The black room: no wall, and a floor that only shows as a reflection of the machine
   hall.floor.material.envMapIntensity = .25; hall.wall.material.envMapIntensity = 0; hall.wall.material.roughness = 1; const rimA = new THREE.DirectionalLight('#dfe6f5', 0), rimB = new THREE.DirectionalLight('#ffc070', 0); rimA.position.set(-3.2, 2.6, -2.6); rimB.position.set(3, 1.6, -1.8); scene.add(rimA, rimB); let mirror = null;
@@ -193,8 +193,9 @@ export async function start({ flat, load = () => {} }) {
     if (worlds.step(dt, t, mode === 'view', H * ratio / 900 * 3.4, W < H * .8)) dirty = true;
     const p = games[index]; if (mode === 'view' && p.tape && Math.abs(pos - index) < .004 && Math.abs(cam.d - goal.d) < .01) layTape(p, tubeRect(row[index])); else if (tape) dropTape(); rolling();
   }
+  const least = Math.min(devicePixelRatio || 1, touchy ? 2 : 1); // a slow device may draw a little softer, never blurry
   let drawn = 0; function paint(t, all) { if (all || t - drawn > 1 / 45 || t < drawn) { screens(t, all); drawn = t; } if (dirty) { renderer.shadowMap.needsUpdate = true; dirty = false; } renderer.render(scene, camera); }
-  function loop(ms) { raf = requestAnimationFrame(loop); const t = ms / 1000, raw = last ? t - last : .016; last = t; advance(Math.min(.05, raw), t); paint(t); slow = slow * .95 + (raw > .024 ? .05 : 0); if (slow > .55 && ratio > .8) { ratio = Math.max(.8, ratio - .3); slow = 0; frame(); } }
+  function loop(ms) { raf = requestAnimationFrame(loop); const t = ms / 1000, raw = last ? t - last : .016; last = t; advance(Math.min(.05, raw), t); paint(t); slow = stage.dataset.all ? slow * .95 + (raw > .024 ? .05 : 0) : 0; if (slow > .55 && ratio > least) { ratio = Math.max(least, ratio - .25); slow = 0; frame(); } }
   const watch = new ResizeObserver(() => { if (!ready) return; const i = index, stop = at(), was = SH; frame(); if (was !== SH) jump(mode === 'view' ? place(i) : stopAt(stop)); read(); bar(); }); watch.observe(stage);
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); last = 0; rolling(); if (!document.hidden) raf = requestAnimationFrame(loop); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); if (mode === 'view') close(); crt.onlyPlay(null); flat(); });
