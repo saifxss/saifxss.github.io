@@ -33,7 +33,7 @@ writeFileSync(new URL('../index.html', import.meta.url), `<!DOCTYPE html>
   <meta property="og:image" content="https://saifxss.github.io/portfolio/share.jpg">
   <meta property="og:image:alt" content="An arcade machine with the name ${esc(me.name)}">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.title, url: 'https://saifxss.github.io', email: me.email, sameAs: [me.github, me.linkedin] }).replaceAll('<', '\\u003c')}</script>
+  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: me.name, alternateName: me.alternateName, jobTitle: me.title, url: 'https://saifxss.github.io', email: me.email, sameAs: [me.github, me.linkedin] }).replaceAll('<', '\\u003c')}</script>
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.ico">
   <link rel="preload" href="portfolio/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
