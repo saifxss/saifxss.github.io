@@ -14,6 +14,8 @@ const job = j => { const mine = games.filter(p => p.studio === j.studio); return
 const fresh = f => `${f}?v=${createHash('sha256').update(readFileSync(new URL(`../${f}`, import.meta.url))).digest('hex').slice(0, 8)}`;
 // every script the page needs, so the browser fetches them side by side
 const modules = ['vendor/three.core.min.js', 'vendor/three.module.min.js', ...['art', 'hall', 'machine', 'props', 'screen', 'skins', 'worlds'].map(n => `cabinet/js/${n}.js`), ...readdirSync(new URL('./js/', import.meta.url)).filter(n => n !== 'page.js').map(n => `portfolio/js/${n}`)];
+// asked for at once, instead of when the code gets to them
+const early = ['data/portfolio.json', 'portfolio/fonts/bowlby.woff2', 'portfolio/fonts/jersey10.woff2', ...ORDER.flatMap(s => ['side', 'marquee', 'screen'].map(n => `cabinet/art/${s}-${n}.webp`))];
 const cv = (c = '') => `<a class="btn full${c}" href="${esc(me.resume)}" target="_blank" rel="noopener">Download CV</a>`, mail = `<a class="btn" href="mailto:${esc(me.email)}">Email me</a>`;
 
 writeFileSync(new URL('../index.html', import.meta.url), `<!DOCTYPE html>
@@ -41,7 +43,7 @@ writeFileSync(new URL('../index.html', import.meta.url), `<!DOCTYPE html>
   <link rel="stylesheet" href="${fresh('portfolio/style.css')}">
   ${modules.map(m => `<link rel="modulepreload" href="${m}">`).join('\n  ')}
   <style>html,body{background:#000}#load{display:none}.loading #load{display:grid}.loading{overflow:hidden}</style>
-  <script>if(!/[?&]no3d/.test(location.search)){var r=document.documentElement;r.classList.add('loading');setTimeout(function(){r.classList.add('slow')},9000)}</script>
+  <script>if(!/[?&]no3d/.test(location.search)){var r=document.documentElement;r.classList.add('loading');setTimeout(function(){r.classList.add('slow')},9000);${JSON.stringify(early)}.forEach(function(f){var l=document.createElement('link');l.rel='preload';l.href=f;l.as=/webp$/.test(f)?'image':/json$/.test(f)?'fetch':'font';if(l.as!='image')l.crossOrigin='';document.head.append(l)})}</script>
 </head>
 <body>
 <div id="load"><div role="progressbar" aria-label="Loading the games" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
